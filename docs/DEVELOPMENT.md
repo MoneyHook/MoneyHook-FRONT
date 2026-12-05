@@ -41,7 +41,7 @@ pnpm exec playwright test e2e/auth-shell.spec.ts -g '対象ケース名'
 
 ### E2Eの実行環境
 
-Docker Compose、PlaywrightのChromium、隣接する `../moneyHook_api` のチェックアウトが必要。[Playwright設定](../playwright.config.ts)がGo API・PostgreSQL・Auth Emulatorのコンテナを再作成する。E2EではAPIの事前起動は不要。Composeの通常のシード処理により固定開発ユーザーのサンプルデータが再生成される。
+Docker Compose、PlaywrightのChromium、隣接する `../moneyHook_api` のチェックアウトが必要。[Playwright設定](../playwright.config.ts)がGo APIと依存サービスのCockroachDB・Auth Emulatorを起動する。E2EではAPIの事前起動は不要。Composeの通常のシード処理により固定開発ユーザーのサンプルデータが再生成される。
 
 [現行の認証E2E](../e2e/auth-shell.spec.ts)はEmulatorのGoogleログイン前後で実APIの401・200を確認し、ログアウトまで検証する。
 

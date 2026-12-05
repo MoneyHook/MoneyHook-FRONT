@@ -31,7 +31,7 @@ export default defineConfig({
   webServer: [
     {
       command:
-        'docker compose -f ../moneyHook_api/compose.yaml -f ../moneyHook_api/compose.e2e.yaml up --build --force-recreate psql firebase go',
+        'docker compose -f ../moneyHook_api/compose.yaml -f ../moneyHook_api/compose.e2e.yaml up --build --force-recreate go',
       url: 'http://localhost:8080',
       reuseExistingServer: false,
       timeout: 180_000,
