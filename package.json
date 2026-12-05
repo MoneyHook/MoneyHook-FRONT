@@ -7,6 +7,13 @@
   "engines": {
     "node": "^20.19.0 || >=22.12.0"
   },
+  "pnpm": {
+    "overrides": {
+      "cross-spawn@>=7 <7.1.1": "7.1.1",
+      "proxy-addr@>=2 <2.0.8": "2.0.8",
+      "websocket-driver@>=0.5.1 <0.8.3": "0.8.3"
+    }
+  },
   "scripts": {
     "api:generate": "orval --config orval.config.ts && node scripts/clean-generated-imports.mjs && prettier --ignore-path /dev/null --write src/shared/api/generated",
     "api:check": "pnpm api:generate && git diff --exit-code -- src/shared/api/generated",

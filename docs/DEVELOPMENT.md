@@ -12,6 +12,12 @@
 - Go APIのCORS許可origin: Viteが表示したorigin。
 - `VITE_FIREBASE_AUTH_EMULATOR_URL`を設定するとモックGoogle認証ポップアップを使う。任意のモックユーザーでログインでき、固定UIDのサンプルデータは不要。
 
+## セキュリティ検査
+
+[Security scans](../.github/workflows/security-scan.yml) は `develop` と `main` への PR・push で、OSV-Scanner を使って `pnpm-lock.yaml` を検査する。脆弱性を検出するとジョブが失敗する。
+
+週次実行と手動実行は、ワークフローがデフォルトブランチの `main` に入ると利用できる。検査結果は GitHub の Actions、CodeQL・Dependabot・シークレット検出の通知は Security and quality で確認する。
+
 ## 検証
 
 変更に必要な最小範囲だけ実行する。下表は選択肢であり、毎回全項目を実行する手順ではない。
