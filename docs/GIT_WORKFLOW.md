@@ -25,13 +25,17 @@ typeは`feat`・`fix`・`docs`・`refactor`・`test`・`chore`・`build`・`ci`�
 
 PR本文は日本語で「変更概要」「影響範囲」「実行した確認」「未実行または失敗した確認」（なければ「なし」）を含める。理由や制約も必要に応じて記載する。
 
-[最小限のローカル検証](DEVELOPMENT.md#検証)を選び、結果を記録する。有効なrequired checksはすべて成功させる。conflict・意図しない差分を除き、squash merge後に作業branchを削除する。
+[最小限のローカル検証](DEVELOPMENT.md#検証)を選び、結果を記録する。
+
+## PRのマージ
+
+有効なrequired checksをすべて通し、conflictと意図しない差分を解消する。作業branchのコミットを統合先の履歴に残すため、PRはマージコミットで取り込む。GitHubでは「Create a merge commit」を選び、CLIでは `gh pr merge <PR番号> --merge --match-head-commit <確認済みのhead SHA>` を使う。マージ後に作業branchを削除する。
 
 ## Release・Hotfix
 
 versionはSemVer（MAJOR: 非互換、MINOR: 互換機能追加、PATCH: バグ修正）。
 
-- Release: `develop`→release branch→version更新（pnpmがlockfileを変更した場合は含める）→`develop`向けPR→`develop`から`main`へPR→required checks成功後squash merge→release commitに`v1.2.0`形式のtag。
-- Hotfix: `main`→hotfix branch→修正とPATCH更新→`main`向けPR→required checks成功後squash merge/tag→`main`から`develop`へPRで修正・versionを反映する。
+- Release: `develop`→release branch→version更新（pnpmがlockfileを変更した場合は含める）→`develop`向けPR→`develop`から`main`へPR→[マージ](#prのマージ)→release commitに`v1.2.0`形式のtag。
+- Hotfix: `main`→hotfix branch→修正とPATCH更新→`main`向けPR→[マージ](#prのマージ)とtag→`main`から`develop`へPRで修正・versionを反映する。
 
 通常開発を`main`起点にしない。
