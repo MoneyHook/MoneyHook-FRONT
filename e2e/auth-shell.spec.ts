@@ -8,8 +8,10 @@ async function completeGoogleLogin(page: import('@playwright/test').Page) {
   const popupPromise = page.waitForEvent('popup')
   await page.getByRole('button', { name: 'Googleで続行' }).click()
   const popup = await popupPromise
-  await popup.waitForLoadState('domcontentloaded')
-  await popup.waitForEvent('close')
+  await Promise.all([
+    popup.waitForEvent('close'),
+    popup.getByText('developer@example.com', { exact: true }).click(),
+  ])
   await expect(page).toHaveURL(appUrl('(?:home|analysis|settings)'))
 }
 
