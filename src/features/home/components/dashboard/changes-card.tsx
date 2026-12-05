@@ -54,24 +54,10 @@ function ChangePanel({ change }: { change: CategoryChange }) {
   )
 }
 
-function formatRange(range: HomeChangesViewModel['currentRange']) {
-  const formatDate = (date: string) =>
-    `${date.slice(0, 4)}/${Number(date.slice(5, 7))}/${Number(date.slice(8, 10))}`
-  return `${formatDate(range.start_date)}〜${formatDate(range.end_date)}`
-}
-
 export function ChangesCard({ data }: { data: HomeChangesViewModel }) {
   return (
     <DashboardCard>
       <h2 className="text-sm font-semibold sm:text-lg">今月の変化</h2>
-      <p className="mt-1 text-[0.625rem] text-muted-foreground sm:text-xs">
-        変動費・{data.isCurrentMonth ? '前月同期間比' : '前月比'}
-      </p>
-      <p className="mt-1 text-[0.5625rem] leading-3.5 text-muted-foreground sm:text-xs sm:leading-5">
-        今月 {formatRange(data.currentRange)}
-        <br />
-        前月 {formatRange(data.previousRange)}
-      </p>
       <div className="mt-2 space-y-2 sm:mt-5 sm:space-y-4">
         {data.increase ? <ChangePanel change={data.increase} /> : null}
         {data.decrease ? <ChangePanel change={data.decrease} /> : null}
