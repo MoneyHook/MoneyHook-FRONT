@@ -4,9 +4,10 @@ Go APIを利用する家計管理SPA。個人の取引・分析・設定と家�
 
 ## 起動
 
-Node.jsとpnpmのバージョンは[`package.json`](package.json)に従います。
+[mise](https://mise.jdx.dev/getting-started.html)をインストールしてシェルで有効にし、[`mise.toml`](mise.toml)に指定したNode.jsとpnpmをインストールします。pnpmのバージョンは[`package.json`](package.json)の指定と揃えます。
 
 ```bash
+mise install
 pnpm install
 cp .env.example .env.local
 pnpm dev
