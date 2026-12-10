@@ -1,3 +1,8 @@
+import {
+  cardVariantIconRules,
+  type PaymentIconRule,
+} from './payment-card-variants'
+
 type PaymentIconInput = {
   paymentName: string
   paymentTypeName?: string | null
@@ -5,11 +10,6 @@ type PaymentIconInput = {
 
 type PaymentKind = 'bank' | 'card' | 'cash' | 'qr' | 'transfer'
 type BrandedPaymentKind = Exclude<PaymentKind, 'cash' | 'transfer'>
-type PaymentIconRule = {
-  aliases: string[]
-  fileName: string
-  exact?: boolean
-}
 
 const iconPath = (fileName: string) => `/payment-icons/${fileName}.svg`
 
@@ -241,6 +241,7 @@ const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
     { aliases: ['ゆうちょ', 'Japan Post'], fileName: 'bank_yucho' },
   ],
   card: [
+    ...cardVariantIconRules,
     { aliases: ['ENEOS', 'エネオス'], fileName: 'card_eneos', exact: true },
     {
       aliases: ['apollostation', 'アポロステーション', '出光'],
@@ -306,9 +307,6 @@ const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
         'SMBCカード',
         '三井住友',
         'SMBC',
-        'Oliveフレキシブルペイ',
-        'Olive',
-        'オリーブ',
       ],
       fileName: 'card_smbc',
     },

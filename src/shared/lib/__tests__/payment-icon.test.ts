@@ -44,11 +44,57 @@ describe('getPaymentIconSource', () => {
   })
 
   it.each([
+    ['楽天ＰＩＮＫカード', 'card_rakuten_pink'],
+    ['楽天ゴールドカード', 'card_rakuten_gold'],
+    ['楽天プレミアムカード', 'card_rakuten_premium'],
+    ['ｄカード ＧＯＬＤ Ｕ', 'card_d_gold_u'],
+    ['dカード GOLD', 'card_d_gold'],
+    ['dカード PLATINUM', 'card_d_platinum'],
+    ['三井住友カード（ＮＬ）', 'card_smbc_nl'],
+    ['三井住友カード ゴールド（NL）', 'card_smbc_nl_gold'],
+    ['三井住友カード プラチナプリファード', 'card_smbc_platinum_preferred'],
+    ['Oliveフレキシブルペイ', 'card_olive'],
+    ['オリーブゴールド', 'card_olive_gold'],
+    ['Olive（プラチナプリファード）', 'card_olive_platinum_preferred'],
+    ['JCB カード W', 'card_jcb_w'],
+    ['JCB カード Ｗ＋Ｌ', 'card_jcb_w_plus_l'],
+    ['JCBゴールド', 'card_jcb_gold'],
+    ['JCBプラチナ', 'card_jcb_platinum'],
+    ['アメリカン・エキスプレス®・グリーン・カード', 'card_amex_green'],
+    [
+      'アメリカン・エキスプレス®・ゴールド・プリファード・カード',
+      'card_amex_gold_preferred',
+    ],
+    ['Amex Platinum', 'card_amex_platinum'],
+    ['エポスゴールドカード', 'card_epos_gold'],
+    ['エポスプラチナカード', 'card_epos_platinum'],
+    ['Saison Pearl American Express Card', 'card_saison_pearl'],
+    [
+      'セゾンゴールドプレミアム・アメリカン・エキスプレス',
+      'card_saison_gold_premium',
+    ],
+    ['セゾンゴールド・アメリカン・エキスプレス', 'card_saison_gold_amex'],
+    ['PayPayカード ゴールド', 'card_paypay_gold'],
+    ['au PAY ゴールドカード', 'card_au_pay_gold'],
+  ])('resolves the card variant for %s', (paymentName, file) => {
+    expect(
+      getPaymentIconSource({ paymentName, paymentTypeName: 'カード' }),
+    ).toBe(`/payment-icons/${file}.svg`)
+  })
+
+  it.each([
     ['イオンカード（WAON一体型）', 'カード', 'card_aeon'],
     ['楽天カード（Edy機能付き）', 'カード', 'card_rakuten'],
     ['AEON Pay', 'QRペイ', 'qr_aeon_pay'],
     ['イオン銀行', '銀行口座', 'bank_aeon'],
     ['JMB WAON', '現金', 'emoney_waon'],
+    ['dカード', 'カード', 'card_d'],
+    ['三井住友カード', 'カード', 'card_smbc'],
+    ['Oliveフレキシブルペイ（デビット）', 'カード', 'generic_debit'],
+    ['Oliveゴールド', '銀行口座', 'bank_smbc'],
+    ['PayPayカード', 'カード', 'card_paypay'],
+    ['PayPay', 'QRペイ', 'qr_paypay'],
+    ['au PAY', 'QRペイ', 'qr_au_pay'],
     ['楽天ペイ', 'QRペイ', 'qr_rakuten_pay'],
     ['楽天銀行', '銀行口座', 'bank_rakuten'],
     ['Comedy club', 'カード', 'generic_card'],
