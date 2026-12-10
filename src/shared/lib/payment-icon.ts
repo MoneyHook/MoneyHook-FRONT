@@ -91,6 +91,53 @@ const namedCardIcons: PaymentIconRule[] = [
     ],
     fileName: 'card_view',
   },
+  {
+    aliases: ['ENEOSカード', 'ENEOS Card', 'エネオスカード'],
+    fileName: 'card_eneos',
+  },
+  {
+    aliases: [
+      'apollostation card',
+      'apollostation THE GOLD',
+      'apollostation THE PLATINUM',
+      'アポロステーションカード',
+      '出光カード',
+      '出光ゴールドカード',
+      'まいどプラス',
+      'apollostation Pontaクレジットカード',
+      'apollostation スターレックスカード',
+      'シェル Pontaクレジットカード',
+      'シェル スターレックスカード',
+    ],
+    fileName: 'card_apollostation',
+  },
+  {
+    aliases: [
+      'コスモ・ザ・カード',
+      'コスモカード',
+      'COSMO THE CARD',
+      'COSMO CARD',
+    ],
+    fileName: 'card_cosmo',
+  },
+  {
+    aliases: [
+      'キグナスカード',
+      'キグナスジャックスカード',
+      'キグナスオブリカード',
+      'KYGNUS CARD',
+      'KYGNUS JACCS CARD',
+    ],
+    fileName: 'card_kygnus',
+  },
+  {
+    aliases: [
+      'Usappy Card プラス',
+      'Usappy Card Plus',
+      'うさっぴぃカードプラス',
+    ],
+    fileName: 'card_usappy',
+  },
 ]
 
 const electronicMoneyIcons: PaymentIconRule[] = [
@@ -132,6 +179,19 @@ const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
     { aliases: ['ゆうちょ', 'Japan Post'], fileName: 'bank_yucho' },
   ],
   card: [
+    { aliases: ['ENEOS', 'エネオス'], fileName: 'card_eneos', exact: true },
+    {
+      aliases: ['apollostation', 'アポロステーション', '出光'],
+      fileName: 'card_apollostation',
+      exact: true,
+    },
+    { aliases: ['COSMO', 'コスモ'], fileName: 'card_cosmo', exact: true },
+    { aliases: ['KYGNUS', 'キグナス'], fileName: 'card_kygnus', exact: true },
+    {
+      aliases: ['ガソリンカード', '給油カード'],
+      fileName: 'generic_fuel_card',
+      exact: true,
+    },
     { aliases: ['イオンカード', 'AEON Card', 'イオン'], fileName: 'card_aeon' },
     {
       aliases: [
