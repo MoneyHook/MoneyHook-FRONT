@@ -5,9 +5,10 @@ type PaymentIconInput = {
 
 type PaymentKind = 'bank' | 'card' | 'cash' | 'qr' | 'transfer'
 type BrandedPaymentKind = Exclude<PaymentKind, 'cash' | 'transfer'>
-type BrandedIconRule = {
+type PaymentIconRule = {
   aliases: string[]
   fileName: string
+  exact?: boolean
 }
 
 const iconPath = (fileName: string) => `/payment-icons/${fileName}.svg`
@@ -69,7 +70,40 @@ function getPaymentKind(
   }
 }
 
-const brandedIcons: Record<BrandedPaymentKind, BrandedIconRule[]> = {
+const namedCardIcons: PaymentIconRule[] = [
+  { aliases: ['デビット', 'Debit'], fileName: 'generic_debit' },
+  {
+    aliases: [
+      'Amazon Mastercard',
+      'Amazon Prime Mastercard',
+      'Amazonカード',
+      'アマゾンカード',
+      'アマゾンマスターカード',
+    ],
+    fileName: 'card_amazon',
+  },
+  {
+    aliases: [
+      'ビューカード',
+      'View Card',
+      'JRE CARD',
+      'ビックカメラSuicaカード',
+    ],
+    fileName: 'card_view',
+  },
+]
+
+const electronicMoneyIcons: PaymentIconRule[] = [
+  { aliases: ['Suica', 'スイカ'], fileName: 'ic_suica' },
+  { aliases: ['PASMO', 'パスモ'], fileName: 'ic_pasmo' },
+  { aliases: ['ICOCA', 'イコカ'], fileName: 'ic_icoca' },
+  { aliases: ['WAON', 'ワオン'], fileName: 'emoney_waon' },
+  { aliases: ['nanaco', 'ナナコ'], fileName: 'emoney_nanaco' },
+  { aliases: ['楽天Edy', 'Rakuten Edy', '楽天エディ'], fileName: 'emoney_edy' },
+  { aliases: ['Edy'], fileName: 'emoney_edy', exact: true },
+]
+
+const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
   bank: [
     { aliases: ['イオン', 'AEON'], fileName: 'bank_aeon' },
     { aliases: ['auじぶん', 'じぶん'], fileName: 'bank_jibun' },
@@ -186,32 +220,58 @@ const genericIcons: Record<PaymentKind, string> = {
   transfer: 'generic_transfer',
 }
 
-function getBrandedIconFileName(kind: BrandedPaymentKind, paymentName: string) {
-  const normalizedPaymentName = normalizePaymentName(paymentName, kind)
+function findIconRule(
+  rules: PaymentIconRule[],
+  paymentName: string,
+  normalizeName = normalize,
+) {
+  const normalizedPaymentName = normalizeName(paymentName)
 
-  return brandedIcons[kind]
+  return rules
     .flatMap((rule) =>
       rule.aliases.map((alias) => ({
-        alias: normalizePaymentName(alias, kind),
+        alias: normalizeName(alias),
         fileName: rule.fileName,
+        exact: rule.exact,
       })),
     )
     .sort((left, right) => right.alias.length - left.alias.length)
-    .find(({ alias }) => normalizedPaymentName.includes(alias))?.fileName
+    .find(({ alias, exact }) =>
+      exact
+        ? normalizedPaymentName === alias
+        : normalizedPaymentName.includes(alias),
+    )
 }
 
-/** Returns a decorative payment icon URL, or null when the payment type is unavailable. */
+/** Returns a decorative icon URL based on the payment name and type. */
 export function getPaymentIconSource({
   paymentName,
   paymentTypeName,
 }: PaymentIconInput) {
+  const namedCardIcon = findIconRule(namedCardIcons, paymentName)
+  if (namedCardIcon) return iconPath(namedCardIcon.fileName)
+
   const kind = getPaymentKind(paymentTypeName)
-  if (!kind) return null
+  const brandedIcon =
+    kind && kind !== 'cash' && kind !== 'transfer'
+      ? findIconRule(brandedIcons[kind], paymentName, (name) =>
+          normalizePaymentName(name, kind),
+        )
+      : undefined
+
+  // A named credit card can also carry a separate electronic-money balance.
+  if (
+    kind === 'card' &&
+    brandedIcon &&
+    /(?:カード|card)$/.test(brandedIcon.alias)
+  ) {
+    return iconPath(brandedIcon.fileName)
+  }
 
   const fileName =
-    kind === 'cash' || kind === 'transfer'
-      ? genericIcons[kind]
-      : (getBrandedIconFileName(kind, paymentName) ?? genericIcons[kind])
+    findIconRule(electronicMoneyIcons, paymentName)?.fileName ??
+    brandedIcon?.fileName ??
+    (kind ? genericIcons[kind] : null)
 
-  return iconPath(fileName)
+  return fileName ? iconPath(fileName) : null
 }
