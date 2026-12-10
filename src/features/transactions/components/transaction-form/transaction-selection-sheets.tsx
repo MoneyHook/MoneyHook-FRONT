@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -13,7 +13,9 @@ import {
 import { cn } from '@/shared/lib/utils'
 
 import type { TransactionFormController } from '../../hooks/use-transaction-form-controller'
+import { validateSubcategoryName } from '../../model/new-transaction'
 import { TransactionCandidateChip } from '../transaction-candidates'
+import { TransactionField } from './transaction-field'
 import { CategoryIcon, PaymentIcon } from './transaction-form-icons'
 
 function SheetOption({
@@ -61,10 +63,7 @@ type Props = Pick<
   | 'payments'
   | 'paymentTypeNames'
   | 'isEdit'
-  | 'errors'
   | 'confirmNewSubcategory'
-  | 'newSubcategoryName'
-  | 'changeNewSubcategoryName'
 >
 
 type SubcategorySelectionProps = Pick<
@@ -76,10 +75,7 @@ type SubcategorySelectionProps = Pick<
   | 'setValue'
   | 'setSelectionSheet'
   | 'isEdit'
-  | 'errors'
   | 'confirmNewSubcategory'
-  | 'newSubcategoryName'
-  | 'changeNewSubcategoryName'
 >
 
 function SubcategorySelection({
@@ -90,13 +86,13 @@ function SubcategorySelection({
   setValue,
   setSelectionSheet,
   isEdit,
-  errors,
   confirmNewSubcategory,
-  newSubcategoryName,
-  changeNewSubcategoryName,
 }: SubcategorySelectionProps) {
-  const [isCreatingNewSubcategory, setIsCreatingNewSubcategory] =
-    useState(false)
+  const [name, setName] = useState<string | null>(null)
+  const [hasAttemptedConfirm, setHasAttemptedConfirm] = useState(false)
+  const nameInput = useRef<HTMLInputElement>(null)
+  const nameError = name === null ? undefined : validateSubcategoryName(name)
+  const visibleError = hasAttemptedConfirm ? nameError : undefined
 
   return (
     <div className="animate-in duration-150 fade-in slide-in-from-right-2">
@@ -142,60 +138,52 @@ function SubcategorySelection({
         )}
         {!isEdit ? (
           <div className="mt-2 space-y-2">
-            {isCreatingNewSubcategory ? (
-              <>
-                <div
-                  className={cn(
-                    'flex h-14 w-full items-center border-b border-input transition-colors focus-within:border-muted-foreground/60 focus-within:ring-1 focus-within:ring-muted-foreground/20',
-                    errors.subcategoryName &&
-                      'border-destructive focus-within:border-destructive focus-within:ring-destructive/20',
-                  )}
+            {name !== null ? (
+              <form
+                noValidate
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  if (nameError) {
+                    setHasAttemptedConfirm(true)
+                    requestAnimationFrame(() => nameInput.current?.focus())
+                    return
+                  }
+                  confirmNewSubcategory(name.trim())
+                }}
+              >
+                <TransactionField
+                  alignError="start"
+                  error={visibleError}
+                  errorId="new-subcategory-name-error"
                 >
-                  <label className="sr-only" htmlFor="new-subcategory-name">
-                    サブカテゴリ名
-                  </label>
-                  <Input
-                    aria-describedby={
-                      errors.subcategoryName
-                        ? 'new-subcategory-name-error'
-                        : undefined
-                    }
-                    aria-invalid={errors.subcategoryName ? true : undefined}
-                    autoFocus
-                    className="h-full rounded-none border-0 bg-transparent px-3 shadow-none focus-visible:border-0 focus-visible:ring-0 aria-invalid:border-0 aria-invalid:ring-0"
-                    id="new-subcategory-name"
-                    maxLength={16}
-                    onChange={(event) =>
-                      changeNewSubcategoryName(event.target.value)
-                    }
-                    placeholder="例: カフェ"
-                    value={newSubcategoryName}
-                  />
-                  <Button
-                    aria-label="登録"
-                    className="mr-1 shrink-0"
-                    onClick={confirmNewSubcategory}
-                    type="button"
-                  >
-                    <ArrowRight aria-hidden="true" />
-                  </Button>
-                </div>
-                {errors.subcategoryName ? (
-                  <p
-                    className="px-1 text-sm text-destructive"
-                    id="new-subcategory-name-error"
-                  >
-                    {errors.subcategoryName}
-                  </p>
-                ) : null}
-              </>
+                  <div className="flex h-14 w-full items-center gap-2 px-4 sm:px-5">
+                    <label className="sr-only" htmlFor="new-subcategory-name">
+                      サブカテゴリ名
+                    </label>
+                    <Input
+                      aria-describedby={
+                        visibleError ? 'new-subcategory-name-error' : undefined
+                      }
+                      aria-invalid={visibleError ? true : undefined}
+                      autoFocus
+                      className="h-10 focus-visible:ring-2 focus-visible:ring-ring/50"
+                      id="new-subcategory-name"
+                      onChange={(event) => setName(event.target.value)}
+                      placeholder="例: カフェ"
+                      ref={nameInput}
+                      required
+                      value={name}
+                    />
+                    <Button aria-label="サブカテゴリ名を確定" type="submit">
+                      <ArrowRight aria-hidden="true" />
+                    </Button>
+                  </div>
+                </TransactionField>
+              </form>
             ) : (
               <Button
                 className="min-h-14 w-full justify-start"
-                onClick={() => {
-                  changeNewSubcategoryName(form.subcategoryName)
-                  setIsCreatingNewSubcategory(true)
-                }}
+                onClick={() => setName(form.subcategoryName)}
                 type="button"
                 variant="ghost"
               >
@@ -226,10 +214,7 @@ export function TransactionSelectionSheets({
   payments,
   paymentTypeNames,
   isEdit,
-  errors,
   confirmNewSubcategory,
-  newSubcategoryName,
-  changeNewSubcategoryName,
 }: Props) {
   return (
     <>
@@ -302,13 +287,10 @@ export function TransactionSelectionSheets({
             </div>
           ) : categorySelectionStep === 'subcategory' ? (
             <SubcategorySelection
-              changeNewSubcategoryName={changeNewSubcategoryName}
               confirmNewSubcategory={confirmNewSubcategory}
               enabledSubcategories={enabledSubcategories}
-              errors={errors}
               form={form}
               isEdit={isEdit}
-              newSubcategoryName={newSubcategoryName}
               selectedCategory={selectedCategory}
               setCategorySelectionStep={setCategorySelectionStep}
               setSelectionSheet={setSelectionSheet}

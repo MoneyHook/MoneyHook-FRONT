@@ -7,14 +7,13 @@ import type { V1TransactionResource } from '@/shared/api/generated/model'
 import type { useTransactionFormMutations } from '../api/use-transaction-form-mutations'
 import type { TransactionFormExtension } from '../model/form-extension'
 import {
-  type NewTransactionErrors,
   type NewTransactionFormValues,
   validateNewTransaction,
 } from '../model/new-transaction'
 import { getTransactionMonth } from '../model/transaction-form'
 type Props = {
   form: NewTransactionFormValues
-  setErrors: Dispatch<SetStateAction<NewTransactionErrors>>
+  showValidationErrors: () => void
   isEdit: boolean
   transactionId?: string
   transaction: V1TransactionResource | null
@@ -27,7 +26,7 @@ type Props = {
 }
 export function useTransactionFormActions({
   form,
-  setErrors,
+  showValidationErrors,
   isEdit,
   transactionId,
   transaction,
@@ -42,15 +41,17 @@ export function useTransactionFormActions({
     event.preventDefault()
     if (extension.isBlocked || extension.isSaving || mutations.isSaving) return
     const nextErrors = validateNewTransaction(form)
-    setErrors(nextErrors)
     if (Object.keys(nextErrors).length) {
+      showValidationErrors()
       const formElement = event.currentTarget
       requestAnimationFrame(() => {
         const firstInvalid = formElement.querySelector<HTMLElement>(
           '[aria-invalid="true"]',
         )
-        firstInvalid?.focus()
-        firstInvalid?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+        firstInvalid?.focus({ preventScroll: true })
+        firstInvalid
+          ?.closest('[data-transaction-field]')
+          ?.scrollIntoView({ block: 'nearest' })
       })
       return
     }

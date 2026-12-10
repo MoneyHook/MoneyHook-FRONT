@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, CalendarDays, LoaderCircle } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
+import { FieldError } from '@/shared/components/field-error'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group'
@@ -123,6 +124,11 @@ export function RecurringTransactionRuleEditor({
             取引名
           </label>
           <Input
+            aria-describedby={
+              errors.transactionName
+                ? 'recurring-transaction-name-error'
+                : undefined
+            }
             aria-invalid={errors.transactionName ? true : undefined}
             disabled={isSaving}
             id="recurring-transaction-name"
@@ -131,11 +137,9 @@ export function RecurringTransactionRuleEditor({
             placeholder="例: 家賃"
             value={values.transactionName}
           />
-          {errors.transactionName ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errors.transactionName}
-            </p>
-          ) : null}
+          <FieldError id="recurring-transaction-name-error" role="alert">
+            {errors.transactionName}
+          </FieldError>
         </div>
         <div className="space-y-2">
           <label
@@ -149,6 +153,9 @@ export function RecurringTransactionRuleEditor({
               ¥
             </span>
             <Input
+              aria-describedby={
+                errors.amount ? 'recurring-transaction-amount-error' : undefined
+              }
               aria-invalid={errors.amount ? true : undefined}
               disabled={isSaving}
               id="recurring-transaction-amount"
@@ -161,11 +168,9 @@ export function RecurringTransactionRuleEditor({
               value={values.amount}
             />
           </div>
-          {errors.amount ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errors.amount}
-            </p>
-          ) : null}
+          <FieldError id="recurring-transaction-amount-error" role="alert">
+            {errors.amount}
+          </FieldError>
         </div>
         <div className="space-y-2">
           <label
@@ -176,6 +181,9 @@ export function RecurringTransactionRuleEditor({
           </label>
           <div className="flex items-center gap-2">
             <Input
+              aria-describedby={
+                errors.day ? 'recurring-transaction-day-error' : undefined
+              }
               aria-invalid={errors.day ? true : undefined}
               disabled={isSaving}
               id="recurring-transaction-day"
@@ -190,11 +198,9 @@ export function RecurringTransactionRuleEditor({
             />
             <span className="text-sm text-muted-foreground">日</span>
           </div>
-          {errors.day ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errors.day}
-            </p>
-          ) : null}
+          <FieldError id="recurring-transaction-day-error" role="alert">
+            {errors.day}
+          </FieldError>
         </div>
         <div className="space-y-2">
           <label
@@ -220,6 +226,11 @@ export function RecurringTransactionRuleEditor({
             value={values.categoryId}
           >
             <SelectTrigger
+              aria-describedby={
+                errors.categoryId
+                  ? 'recurring-transaction-category-error'
+                  : undefined
+              }
               aria-invalid={errors.categoryId ? true : undefined}
               id="recurring-transaction-category"
             >
@@ -236,11 +247,9 @@ export function RecurringTransactionRuleEditor({
               ))}
             </SelectContent>
           </Select>
-          {errors.categoryId ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errors.categoryId}
-            </p>
-          ) : null}
+          <FieldError id="recurring-transaction-category-error" role="alert">
+            {errors.categoryId}
+          </FieldError>
         </div>
         <div className="space-y-2">
           <label
@@ -255,6 +264,11 @@ export function RecurringTransactionRuleEditor({
             value={values.subcategoryId}
           >
             <SelectTrigger
+              aria-describedby={
+                errors.subcategoryId
+                  ? 'recurring-transaction-subcategory-error'
+                  : undefined
+              }
               aria-invalid={errors.subcategoryId ? true : undefined}
               id="recurring-transaction-subcategory"
             >
@@ -271,11 +285,9 @@ export function RecurringTransactionRuleEditor({
               ))}
             </SelectContent>
           </Select>
-          {errors.subcategoryId ? (
-            <p className="text-sm text-destructive" role="alert">
-              {errors.subcategoryId}
-            </p>
-          ) : null}
+          <FieldError id="recurring-transaction-subcategory-error" role="alert">
+            {errors.subcategoryId}
+          </FieldError>
         </div>
         <div className="space-y-2 sm:col-span-2">
           <label

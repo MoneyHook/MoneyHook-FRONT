@@ -2,6 +2,7 @@ import { AlertCircle, LoaderCircle, WalletCards } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 import { toast } from 'sonner'
 
+import { FieldError } from '@/shared/components/field-error'
 import {
   Alert,
   AlertDescription,
@@ -114,7 +115,7 @@ export function BudgetSettings({
               <Input
                 aria-describedby={
                   validationError
-                    ? 'monthly-budget-description monthly-budget-error'
+                    ? 'monthly-budget-error monthly-budget-description'
                     : 'monthly-budget-description'
                 }
                 aria-invalid={validationError ? true : undefined}
@@ -133,21 +134,15 @@ export function BudgetSettings({
               />
               <span className="shrink-0 text-sm font-medium">円</span>
             </div>
+            <FieldError id="monthly-budget-error" role="alert">
+              {validationError}
+            </FieldError>
             <p
               id="monthly-budget-description"
               className="text-xs text-muted-foreground"
             >
               今月1日から適用されます。
             </p>
-            {validationError ? (
-              <p
-                className="text-sm text-destructive"
-                id="monthly-budget-error"
-                role="alert"
-              >
-                {validationError}
-              </p>
-            ) : null}
           </div>
           <Button
             disabled={saveMutation.isPending}

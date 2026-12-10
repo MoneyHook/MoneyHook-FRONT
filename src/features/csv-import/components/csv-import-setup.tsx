@@ -1,5 +1,6 @@
 import { FileUp, LoaderCircle } from 'lucide-react'
 
+import { FieldError } from '@/shared/components/field-error'
 import { Card } from '@/shared/components/ui/card'
 import { Input } from '@/shared/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group'
@@ -8,12 +9,14 @@ import { cn } from '@/shared/lib/utils'
 import type { ImportSign } from '../model/csv-import'
 
 export function CsvImportSetup({
+  error,
   file,
   importing,
   onParseFile,
   onSignChange,
   sign,
 }: {
+  error?: string
   file: File | null
   importing: boolean
   onParseFile: (file: File) => void
@@ -60,7 +63,10 @@ export function CsvImportSetup({
         </RadioGroup>
       </Card>
       <label
-        className="grid min-h-36 cursor-pointer place-items-center rounded-2xl border-2 border-dashed bg-muted/20 p-5 text-center transition-colors hover:bg-muted/45"
+        className={cn(
+          'grid min-h-36 cursor-pointer place-items-center rounded-2xl border-2 border-dashed bg-muted/20 p-5 text-center transition-colors focus-within:ring-2 focus-within:ring-ring/50 hover:bg-muted/45',
+          error && 'border-destructive',
+        )}
         onDragOver={(event) => event.preventDefault()}
         onDrop={(event) => {
           event.preventDefault()
@@ -70,6 +76,8 @@ export function CsvImportSetup({
       >
         <Input
           accept=".csv,text/csv"
+          aria-describedby={error ? 'csv-file-error' : undefined}
+          aria-invalid={error ? true : undefined}
           className="sr-only"
           disabled={importing}
           onChange={(event) => {
@@ -88,6 +96,9 @@ export function CsvImportSetup({
           </span>
         </span>
       </label>
+      <FieldError className="-mt-3" id="csv-file-error" role="alert">
+        {error}
+      </FieldError>
       {importing ? (
         <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
           <LoaderCircle className="size-4 animate-spin" />

@@ -12,6 +12,7 @@ import {
   TransactionFormRow as FormRow,
   TransactionFormSection as FormSection,
 } from './transaction-basic-fields'
+import { TransactionField } from './transaction-field'
 import { CategoryIcon, PaymentIcon } from './transaction-form-icons'
 
 type Props = { children?: ReactNode } & Pick<
@@ -69,6 +70,9 @@ export function TransactionFormFields({
   frequentTransactions,
   selectFrequentTransaction,
 }: Props) {
+  const categoryError =
+    errors.categoryId ?? errors.subcategoryName ?? errors.subcategoryId
+
   return (
     <form
       className="motion-route-enter mt-3 sm:mt-8"
@@ -96,71 +100,55 @@ export function TransactionFormFields({
         />
 
         <FormSection>
-          <Button
-            variant="ghost"
-            aria-describedby={
-              errors.categoryId ||
-              errors.subcategoryId ||
-              errors.subcategoryName
-                ? 'new-transaction-category-error'
-                : undefined
-            }
-            aria-invalid={
-              errors.categoryId ||
-              errors.subcategoryId ||
-              errors.subcategoryName
-                ? true
-                : undefined
-            }
-            className="flex h-auto min-h-20 w-full items-center justify-start gap-3 rounded-none border-0 px-4 py-0 text-left font-normal whitespace-normal transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0 sm:min-h-28 sm:px-5 dark:hover:bg-muted/60"
-            onClick={openCategorySelection}
-            type="button"
+          <TransactionField
+            error={categoryError}
+            errorId="new-transaction-category-error"
           >
-            <span className="text-sm font-medium sm:text-base">カテゴリ</span>
-            <span className="ml-auto flex min-w-0 items-center gap-3 text-right">
-              {selectedCategory ? (
-                <CategoryIcon name={selectedCategory.category_name} />
-              ) : null}
-              <span className="min-w-0">
-                <span
-                  className={cn(
-                    'block truncate text-base font-medium sm:text-lg',
-                    !selectedCategory && 'text-muted-foreground',
-                  )}
-                >
-                  {selectedCategory?.category_name ?? '選択してください'}
-                </span>
-                <span
-                  className={cn(
-                    'mt-0.5 block truncate text-xs sm:text-sm',
-                    !selectedSubcategory &&
-                      !form.subcategoryName &&
-                      'text-muted-foreground',
-                  )}
-                >
-                  {selectedSubcategory?.sub_category_name ??
-                    (form.subcategoryName || 'サブカテゴリを選択')}
+            <Button
+              variant="ghost"
+              aria-describedby={
+                categoryError ? 'new-transaction-category-error' : undefined
+              }
+              aria-invalid={categoryError ? true : undefined}
+              className="flex h-auto min-h-20 w-full items-center justify-start gap-3 rounded-none border-0 px-4 py-0 text-left font-normal whitespace-normal transition-colors hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset active:translate-y-0 aria-invalid:ring-0 aria-invalid:focus-visible:ring-2 aria-invalid:focus-visible:ring-ring/50 sm:min-h-28 sm:px-5 dark:hover:bg-muted/60 dark:aria-invalid:focus-visible:ring-ring/50"
+              onClick={openCategorySelection}
+              type="button"
+            >
+              <span className="text-sm font-medium sm:text-base">カテゴリ</span>
+              <span className="ml-auto flex min-w-0 items-center gap-3 text-right">
+                {selectedCategory ? (
+                  <CategoryIcon name={selectedCategory.category_name} />
+                ) : null}
+                <span className="min-w-0">
+                  <span
+                    className={cn(
+                      'block truncate text-base font-medium sm:text-lg',
+                      !selectedCategory && 'text-muted-foreground',
+                    )}
+                  >
+                    {selectedCategory?.category_name ?? '未選択'}
+                  </span>
+                  {selectedCategory ? (
+                    <span
+                      className={cn(
+                        'mt-0.5 block truncate text-xs sm:text-sm',
+                        !selectedSubcategory &&
+                          !form.subcategoryName &&
+                          'text-muted-foreground',
+                      )}
+                    >
+                      {selectedSubcategory?.sub_category_name ??
+                        (form.subcategoryName || 'サブカテゴリ未選択')}
+                    </span>
+                  ) : null}
                 </span>
               </span>
-            </span>
-            <ChevronRight
-              aria-hidden="true"
-              className="size-5 shrink-0 text-muted-foreground"
-            />
-          </Button>
-          {errors.categoryId ||
-          errors.subcategoryId ||
-          errors.subcategoryName ? (
-            <p
-              className="px-4 pb-3 text-sm text-destructive"
-              id="new-transaction-category-error"
-              role="alert"
-            >
-              {errors.categoryId ??
-                errors.subcategoryId ??
-                errors.subcategoryName}
-            </p>
-          ) : null}
+              <ChevronRight
+                aria-hidden="true"
+                className="size-5 shrink-0 text-muted-foreground"
+              />
+            </Button>
+          </TransactionField>
           <div className="border-t" />
           <FormRow>
             <span className="flex items-center gap-2 text-sm font-medium sm:text-base">

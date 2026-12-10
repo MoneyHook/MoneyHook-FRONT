@@ -12,9 +12,9 @@ import { useTransactionFormReferences } from '../api/use-transaction-form-refere
 import type { TransactionFormExtension } from '../model/form-extension'
 import {
   createNewTransactionValues,
-  type NewTransactionErrors,
   type NewTransactionFormValues,
   type NewTransactionSign,
+  validateNewTransaction,
 } from '../model/new-transaction'
 import {
   getReturnTo,
@@ -78,11 +78,11 @@ export function useTransactionFormController(
   const [recommendationInput, setRecommendationInput] = useState('')
   const isComposingName = useRef(false)
   const recommendationOverrides = useRef<TransactionRecommendationOverrides>({})
-  const [errors, setErrors] = useState<NewTransactionErrors>({})
+  const [showValidationErrors, setShowValidationErrors] = useState(false)
+  const errors = showValidationErrors ? validateNewTransaction(form) : {}
   const [selectionSheet, setSelectionSheet] = useState<SelectionSheet>(null)
   const [categorySelectionStep, setCategorySelectionStep] =
     useState<CategorySelectionStep>('category')
-  const [newSubcategoryName, setNewSubcategoryName] = useState('')
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [datePickerOpen, setDatePickerOpen] = useState(false)
 
@@ -199,7 +199,6 @@ export function useTransactionFormController(
       ...(current ?? initialForm),
       [key]: value,
     }))
-    setErrors((current) => ({ ...current, [key]: undefined }))
   }
 
   const recommendedTransactions = isEdit
@@ -220,25 +219,26 @@ export function useTransactionFormController(
     setRecommendationInput(name)
   }
 
-  const {
-    selectCategory,
-    selectFrequentTransaction,
-    openCategorySelection,
-    confirmNewSubcategory,
-    changeNewSubcategoryName,
-  } = useTransactionFormSelection({
-    categories,
-    isEdit,
-    setFormOverride,
-    initialForm,
-    setErrors,
-    setSelectionSheet,
-    setCategorySelectionStep,
-    setRecommendationInput,
-    newSubcategoryName,
-    setNewSubcategoryName,
-    recommendationOverrides,
-  })
+  const { selectCategory, selectFrequentTransaction, confirmNewSubcategory } =
+    useTransactionFormSelection({
+      categories,
+      isEdit,
+      setFormOverride,
+      initialForm,
+      setSelectionSheet,
+      setCategorySelectionStep,
+      setRecommendationInput,
+      recommendationOverrides,
+    })
+
+  const openCategorySelection = () => {
+    setCategorySelectionStep(
+      selectedCategory && (errors.subcategoryId || errors.subcategoryName)
+        ? 'subcategory'
+        : 'category',
+    )
+    setSelectionSheet('category')
+  }
 
   const handleSignChange = (sign: NewTransactionSign) => {
     setValue('sign', sign)
@@ -246,7 +246,7 @@ export function useTransactionFormController(
 
   const { handleSubmit, handleDelete } = useTransactionFormActions({
     form,
-    setErrors,
+    showValidationErrors: () => setShowValidationErrors(true),
     isEdit,
     transactionId,
     transaction,
@@ -303,8 +303,6 @@ export function useTransactionFormController(
     selectFrequentTransaction,
     openCategorySelection,
     confirmNewSubcategory,
-    newSubcategoryName,
-    changeNewSubcategoryName,
     handleSignChange,
     handleSubmit,
     handleDelete,

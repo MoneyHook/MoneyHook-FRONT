@@ -1,3 +1,8 @@
+:root,
+.dark {
+  --error-text: color-mix(in oklab, var(--destructive) 72%, var(--foreground));
+}
+
 :root {
   color-scheme: light;
 

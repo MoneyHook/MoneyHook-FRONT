@@ -5,10 +5,7 @@ import type {
   FrequentTransactionResponse,
 } from '@/shared/api/generated/model'
 
-import type {
-  NewTransactionErrors,
-  NewTransactionFormValues,
-} from '../model/new-transaction'
+import type { NewTransactionFormValues } from '../model/new-transaction'
 import {
   applyTransactionRecommendation,
   type TransactionRecommendationOverrides,
@@ -19,12 +16,9 @@ type Props = {
   isEdit: boolean
   setFormOverride: State<NewTransactionFormValues | null>
   initialForm: NewTransactionFormValues
-  setErrors: State<NewTransactionErrors>
   setSelectionSheet: State<'category' | 'payment' | 'candidate' | null>
   setCategorySelectionStep: State<'category' | 'subcategory'>
   setRecommendationInput: State<string>
-  newSubcategoryName: string
-  setNewSubcategoryName: State<string>
   recommendationOverrides: RefObject<TransactionRecommendationOverrides>
 }
 export function useTransactionFormSelection({
@@ -32,12 +26,9 @@ export function useTransactionFormSelection({
   isEdit,
   setFormOverride,
   initialForm,
-  setErrors,
   setSelectionSheet,
   setCategorySelectionStep,
   setRecommendationInput,
-  newSubcategoryName,
-  setNewSubcategoryName,
   recommendationOverrides,
 }: Props) {
   const selectCategory = (categoryId: string) => {
@@ -52,11 +43,6 @@ export function useTransactionFormSelection({
       categoryId,
       subcategoryId: onlyOption?.sub_category_id ?? '',
       subcategoryName: '',
-    }))
-    setErrors((current) => ({
-      ...current,
-      categoryId: undefined,
-      subcategoryId: undefined,
     }))
     if (onlyOption) {
       setSelectionSheet(null)
@@ -78,56 +64,22 @@ export function useTransactionFormSelection({
         overrides,
       ),
     )
-    setErrors((current) => ({
-      ...current,
-      transactionName: undefined,
-      ...(!overrides.category && {
-        categoryId: undefined,
-        subcategoryId: undefined,
-        subcategoryName: undefined,
-      }),
-    }))
   }
 
-  const openCategorySelection = () => {
-    setCategorySelectionStep('category')
-    setSelectionSheet('category')
-  }
-
-  const confirmNewSubcategory = () => {
-    const name = newSubcategoryName.trim()
-    if (name.length < 1 || name.length > 16) {
-      setErrors((current) => ({
-        ...current,
-        subcategoryName: 'サブカテゴリ名は1〜16文字で入力してください。',
-      }))
-      return
-    }
+  const confirmNewSubcategory = (name: string) => {
     recommendationOverrides.current.category = true
     setFormOverride((current) => ({
       ...(current ?? initialForm),
       subcategoryId: '',
       subcategoryName: name,
     }))
-    setErrors((current) => ({
-      ...current,
-      subcategoryId: undefined,
-      subcategoryName: undefined,
-    }))
     setSelectionSheet(null)
     setCategorySelectionStep('category')
-  }
-
-  const changeNewSubcategoryName = (name: string) => {
-    setNewSubcategoryName(name)
-    setErrors((current) => ({ ...current, subcategoryName: undefined }))
   }
 
   return {
     selectCategory,
     selectFrequentTransaction,
-    openCategorySelection,
     confirmNewSubcategory,
-    changeNewSubcategoryName,
   }
 }

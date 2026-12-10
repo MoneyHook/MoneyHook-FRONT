@@ -1,4 +1,9 @@
-import { Children, isValidElement, type ReactNode } from 'react'
+import {
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type ReactNode,
+} from 'react'
 
 import {
   Select,
@@ -24,13 +29,15 @@ export function Field({
 }
 
 export function SelectField({
-  'aria-label': ariaLabel,
   children,
   disabled,
   onValueChange,
   value,
-}: {
-  'aria-label'?: string
+  ...ariaProps
+}: Pick<
+  ComponentProps<typeof SelectTrigger>,
+  'aria-describedby' | 'aria-invalid' | 'aria-label'
+> & {
   children: ReactNode
   disabled?: boolean
   onValueChange: (value: string) => void
@@ -51,7 +58,7 @@ export function SelectField({
 
   return (
     <Select disabled={disabled} onValueChange={onValueChange} value={value}>
-      <SelectTrigger aria-label={ariaLabel} className="h-10">
+      <SelectTrigger {...ariaProps} className="h-10">
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>
