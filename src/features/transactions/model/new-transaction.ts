@@ -23,6 +23,12 @@ export type NewTransactionField =
 
 export type NewTransactionErrors = Partial<Record<NewTransactionField, string>>
 
+export function validateSubcategoryName(value: string) {
+  const length = value.trim().length
+  if (!length) return 'サブカテゴリ名を入力してください'
+  if (length > 16) return '16文字以内で入力してください'
+}
+
 export function getTodayDate(now = new Date()) {
   return [
     now.getFullYear(),
@@ -70,31 +76,33 @@ export function validateNewTransaction(
   const transactionNameLength = values.transactionName.trim().length
 
   if (!isCalendarDate(values.transactionDate)) {
-    errors.transactionDate = '日付を選択してください。'
+    errors.transactionDate = '日付を選択してください'
   }
-  if (
+  if (!values.amount) {
+    errors.amount = '金額を入力してください'
+  } else if (/^0+$/.test(values.amount)) {
+    errors.amount = '1円以上で入力してください'
+  } else if (
     !/^\d+$/.test(values.amount) ||
     !Number.isSafeInteger(amount) ||
     amount < 1 ||
     amount > 9_999_999
   ) {
-    errors.amount = '金額は1〜9,999,999円の整数で入力してください。'
+    errors.amount = '1〜9,999,999円の整数で入力してください'
   }
-  if (transactionNameLength < 1 || transactionNameLength > 32) {
-    errors.transactionName = '取引名は1〜32文字で入力してください。'
+  if (!transactionNameLength) {
+    errors.transactionName = '取引名を入力してください'
+  } else if (transactionNameLength > 32) {
+    errors.transactionName = '32文字以内で入力してください'
   }
   if (!values.categoryId) {
-    errors.categoryId = 'カテゴリを選択してください。'
+    errors.categoryId = 'カテゴリを選択してください'
   }
-  const subcategoryNameLength = values.subcategoryName.trim().length
-  if (!values.subcategoryId && !subcategoryNameLength) {
-    errors.subcategoryId = 'サブカテゴリを選択してください。'
-  }
-  if (
-    values.subcategoryName &&
-    (subcategoryNameLength < 1 || subcategoryNameLength > 16)
-  ) {
-    errors.subcategoryName = 'サブカテゴリ名は1〜16文字で入力してください。'
+  if (values.subcategoryName) {
+    const nameError = validateSubcategoryName(values.subcategoryName)
+    if (nameError) errors.subcategoryName = nameError
+  } else if (!values.subcategoryId) {
+    errors.subcategoryId = 'サブカテゴリを選択してください'
   }
 
   return errors

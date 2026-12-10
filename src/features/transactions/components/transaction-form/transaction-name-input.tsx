@@ -93,13 +93,12 @@ export function TransactionNameInput({
           aria-haspopup={isEdit ? undefined : 'listbox'}
           aria-invalid={errors.transactionName ? true : undefined}
           autoComplete="off"
-          className="ml-auto h-11 max-w-64 scroll-mt-32 text-right text-xl placeholder:text-muted-foreground/60"
+          className="ml-auto h-11 max-w-64 scroll-mt-32 text-right text-xl placeholder:text-muted-foreground/60 focus-visible:ring-2 focus-visible:ring-ring/50"
           id="new-transaction-name"
-          maxLength={32}
           onBlur={() => setOpen(false)}
           onClick={() => !isEdit && setOpen(true)}
           onFocus={() => {
-            if (!isEdit) setOpen(true)
+            if (!isEdit && !errors.transactionName) setOpen(true)
             setActiveName(null)
           }}
           onChange={(event) => {
@@ -139,9 +138,13 @@ export function TransactionNameInput({
                       : current - 1
                 setActiveName(recommendedTransactions[next].transaction_name)
               }
-            } else if (event.key === 'Enter' && isOpen && activeIndex >= 0) {
-              event.preventDefault()
-              select(recommendedTransactions[activeIndex])
+            } else if (event.key === 'Enter' && isOpen) {
+              if (activeIndex >= 0) {
+                event.preventDefault()
+                select(recommendedTransactions[activeIndex])
+              } else {
+                setOpen(false)
+              }
             } else if (event.key === 'Escape' && isOpen) {
               event.preventDefault()
               setOpen(false)
@@ -151,6 +154,7 @@ export function TransactionNameInput({
             }
           }}
           placeholder="例: ランチ"
+          required
           role={isEdit ? undefined : 'combobox'}
           value={form.transactionName}
         />

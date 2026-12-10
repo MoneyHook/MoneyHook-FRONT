@@ -21,12 +21,22 @@ export function useCsvFileParser(
       if (!file.name.toLowerCase().endsWith('.csv'))
         return dispatch({
           type: 'patch',
-          patch: { error: 'CSVファイルを選択してください。' },
+          patch: {
+            error: {
+              source: 'file',
+              message: 'CSVファイルを選択してください。',
+            },
+          },
         })
       if (file.size > MAX_FILE_SIZE)
         return dispatch({
           type: 'patch',
-          patch: { error: 'ファイルサイズは5MB以下にしてください。' },
+          patch: {
+            error: {
+              source: 'file',
+              message: 'ファイルサイズは5MB以下にしてください。',
+            },
+          },
         })
       dispatch({
         type: 'patch',
@@ -62,7 +72,10 @@ export function useCsvFileParser(
             type: 'patch',
             patch: {
               importing: false,
-              error: event.data.error ?? 'CSVを解析できませんでした。',
+              error: {
+                source: 'file',
+                message: event.data.error ?? 'CSVを解析できませんでした。',
+              },
             },
           })
         const rows = event.data.rows
@@ -71,7 +84,10 @@ export function useCsvFileParser(
             type: 'patch',
             patch: {
               importing: false,
-              error: 'CSVの列数は100列以下にしてください。',
+              error: {
+                source: 'file',
+                message: 'CSVの列数は100列以下にしてください。',
+              },
             },
           })
         const headerRowIndex = inferHeaderRow(rows)
@@ -88,7 +104,10 @@ export function useCsvFileParser(
             mapping: { date: null, name: null, amount: null },
             error:
               dataRowCount > MAX_ROWS
-                ? 'データ行数は10,000行以下にしてください。'
+                ? {
+                    source: 'file',
+                    message: 'データ行数は10,000行以下にしてください。',
+                  }
                 : null,
           },
         })
@@ -101,8 +120,11 @@ export function useCsvFileParser(
           type: 'patch',
           patch: {
             importing: false,
-            error:
-              'CSV解析用の処理を読み込めませんでした。画面を再読み込みして、もう一度お試しください。',
+            error: {
+              source: 'processing',
+              message:
+                'CSV解析用の処理を読み込めませんでした。画面を再読み込みして、もう一度お試しください。',
+            },
           },
         })
       }
@@ -113,8 +135,11 @@ export function useCsvFileParser(
           type: 'patch',
           patch: {
             importing: false,
-            error:
-              'CSVデータを読み込めませんでした。もう一度ファイルを選択してください。',
+            error: {
+              source: 'processing',
+              message:
+                'CSVデータを読み込めませんでした。もう一度ファイルを選択してください。',
+            },
           },
         })
       }

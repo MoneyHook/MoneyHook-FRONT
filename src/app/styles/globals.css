@@ -31,6 +31,7 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-error-text: var(--error-text);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-income: var(--income);
