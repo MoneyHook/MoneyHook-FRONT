@@ -73,6 +73,68 @@ function getPaymentKind(
 const namedCardIcons: PaymentIconRule[] = [
   { aliases: ['デビット', 'Debit'], fileName: 'generic_debit' },
   {
+    aliases: ['イオンカードセレクト', 'AEON Card Select'],
+    fileName: 'card_aeon_select',
+  },
+  {
+    aliases: [
+      'イオンゴールド',
+      'イオンカードゴールド',
+      'イオンカードセレクト ゴールド',
+      'イオンカードセレクト(ゴールド)',
+      'AEON Gold',
+      'AEON Card Gold',
+      'AEON Card Select Gold',
+    ],
+    fileName: 'card_aeon_gold',
+  },
+  {
+    aliases: ['イオンSuicaカード', 'イオンスイカカード', 'AEON Suica Card'],
+    fileName: 'card_aeon_suica',
+  },
+  {
+    aliases: ['イオンSuica', 'AEON Suica'],
+    fileName: 'card_aeon_suica',
+    exact: true,
+  },
+  {
+    aliases: ['イオンJMBカード', 'AEON JMB Card'],
+    fileName: 'card_aeon_jmb',
+  },
+  {
+    aliases: ['イオンJMB', 'AEON JMB'],
+    fileName: 'card_aeon_jmb',
+    exact: true,
+  },
+  {
+    aliases: [
+      'イオンカード(ミニオンズ)',
+      'イオンカード ミニオンズ',
+      'イオンカードセレクト(ミニオンズ)',
+      'イオンカードセレクト ミニオンズ',
+      'AEON Card Minions',
+      'AEON Card Select Minions',
+    ],
+    fileName: 'card_aeon_minions',
+  },
+  { aliases: ['TGC CARD', 'TGCカード'], fileName: 'card_tgc' },
+  {
+    aliases: ['ウエルシアカード', 'ウェルシアカード', 'Welcia Card'],
+    fileName: 'card_welcia',
+  },
+  { aliases: ['マルエツカード', 'Maruetsu Card'], fileName: 'card_maruetsu' },
+  {
+    aliases: [
+      'イオン銀行キャッシュ＋デビット',
+      'イオン銀行キャッシュプラスデビット',
+      'イオン銀行デビット',
+      'イオンデビット',
+      'AEON Bank Cash+Debit',
+      'AEON Debit',
+    ],
+    fileName: 'card_aeon_debit',
+  },
+  {
     aliases: [
       'Amazon Mastercard',
       'Amazon Prime Mastercard',
