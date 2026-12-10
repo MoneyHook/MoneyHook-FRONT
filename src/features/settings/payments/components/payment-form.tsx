@@ -2,6 +2,7 @@ import { Banknote, CreditCard, LoaderCircle, QrCode } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
 import type { PaymentTypeListResponsePaymentTypeListItem } from '@/shared/api/generated/model'
+import { FieldError } from '@/shared/components/field-error'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { RadioGroup, RadioGroupItem } from '@/shared/components/ui/radio-group'
@@ -77,6 +78,9 @@ export function PaymentForm({
           支払い方法名
         </label>
         <Input
+          aria-describedby={
+            errors.paymentName ? 'payment-name-error' : undefined
+          }
           aria-invalid={errors.paymentName ? true : undefined}
           disabled={isSaving}
           id="payment-name"
@@ -85,17 +89,19 @@ export function PaymentForm({
           placeholder="例: 楽天カード"
           value={values.paymentName}
         />
-        {errors.paymentName ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errors.paymentName}
-          </p>
-        ) : null}
+        <FieldError id="payment-name-error" role="alert">
+          {errors.paymentName}
+        </FieldError>
       </div>
 
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">支払いの種類</legend>
         <RadioGroup
           aria-label="支払いの種類"
+          aria-describedby={
+            errors.paymentTypeId ? 'payment-type-error' : undefined
+          }
+          aria-invalid={errors.paymentTypeId ? true : undefined}
           className="grid grid-cols-3 gap-2"
           disabled={isSaving}
           onValueChange={(value) => update('paymentTypeId', value)}
@@ -116,6 +122,7 @@ export function PaymentForm({
                   className={cn(
                     'flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-2 text-sm font-medium transition-colors peer-focus-visible:ring-3 peer-focus-visible:ring-ring/50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50 hover:bg-muted',
                     isSelected && 'border-primary bg-primary/5 text-primary',
+                    errors.paymentTypeId && 'border-destructive',
                   )}
                   htmlFor={id}
                 >
@@ -126,11 +133,9 @@ export function PaymentForm({
             )
           })}
         </RadioGroup>
-        {errors.paymentTypeId ? (
-          <p className="text-sm text-destructive" role="alert">
-            {errors.paymentTypeId}
-          </p>
-        ) : null}
+        <FieldError id="payment-type-error" role="alert">
+          {errors.paymentTypeId}
+        </FieldError>
       </fieldset>
 
       {selectedType?.is_payment_due_later ? (
@@ -141,6 +146,9 @@ export function PaymentForm({
             </label>
             <div className="flex items-center gap-2">
               <Input
+                aria-describedby={
+                  errors.closingDate ? 'closing-date-error' : undefined
+                }
                 aria-invalid={errors.closingDate ? true : undefined}
                 disabled={isSaving}
                 id="closing-date"
@@ -153,11 +161,9 @@ export function PaymentForm({
               />
               <span className="text-sm text-muted-foreground">日</span>
             </div>
-            {errors.closingDate ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errors.closingDate}
-              </p>
-            ) : null}
+            <FieldError id="closing-date-error" role="alert">
+              {errors.closingDate}
+            </FieldError>
           </div>
           <div className="space-y-2">
             <label className="text-sm font-medium" htmlFor="payment-date">
@@ -165,6 +171,9 @@ export function PaymentForm({
             </label>
             <div className="flex items-center gap-2">
               <Input
+                aria-describedby={
+                  errors.paymentDate ? 'payment-date-error' : undefined
+                }
                 aria-invalid={errors.paymentDate ? true : undefined}
                 disabled={isSaving}
                 id="payment-date"
@@ -177,11 +186,9 @@ export function PaymentForm({
               />
               <span className="text-sm text-muted-foreground">日</span>
             </div>
-            {errors.paymentDate ? (
-              <p className="text-sm text-destructive" role="alert">
-                {errors.paymentDate}
-              </p>
-            ) : null}
+            <FieldError id="payment-date-error" role="alert">
+              {errors.paymentDate}
+            </FieldError>
           </div>
         </div>
       ) : null}

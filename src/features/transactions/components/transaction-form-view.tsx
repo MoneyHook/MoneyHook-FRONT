@@ -245,10 +245,7 @@ export function TransactionFormView({
         payments={controller.payments}
         paymentTypeNames={controller.paymentTypeNames}
         isEdit={controller.isEdit || Boolean(extension.references)}
-        errors={controller.errors}
         confirmNewSubcategory={controller.confirmNewSubcategory}
-        newSubcategoryName={controller.newSubcategoryName}
-        changeNewSubcategoryName={controller.changeNewSubcategoryName}
       />
 
       {isEdit && transaction ? (

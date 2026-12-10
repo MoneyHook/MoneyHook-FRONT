@@ -154,9 +154,10 @@ describe('CSV import controller', () => {
     await waitFor(() => expect(result.current.isCheckingDuplicates).toBe(false))
     act(() => result.current.submit())
     await waitFor(() =>
-      expect(result.current.state.error).toContain(
-        '取引を登録できませんでした',
-      ),
+      expect(result.current.state.error).toEqual({
+        source: 'processing',
+        message: expect.stringContaining('取引を登録できませんでした'),
+      }),
     )
     expect(onImported).not.toHaveBeenCalled()
     expect(result.current.state.previewRows[0].amount).toBe('1500')
@@ -199,15 +200,22 @@ describe('CSV import controller', () => {
     expect(ParserWorker.instances[1].terminate).toHaveBeenCalledOnce()
   })
 
-  it('reports parser failures and accepts a subsequent file', async () => {
+  it('reports invalid files separately from parser failures and accepts a subsequent file', async () => {
     const { result } = renderController()
     await waitFor(() => expect(result.current.categories).toHaveLength(1))
+    act(() => result.current.parseFile(new File(['text'], 'not-csv.txt')))
+    expect(result.current.state.error).toEqual({
+      source: 'file',
+      message: expect.stringContaining('CSVファイルを選択してください'),
+    })
+    expect(ParserWorker.instances).toHaveLength(0)
     act(() => result.current.parseFile(new File(['csv'], 'broken.csv')))
     act(() => ParserWorker.instances[0].onerror?.(new ErrorEvent('error')))
     expect(result.current.state.importing).toBe(false)
-    expect(result.current.state.error).toContain(
-      'CSV解析用の処理を読み込めませんでした',
-    )
+    expect(result.current.state.error).toEqual({
+      source: 'processing',
+      message: expect.stringContaining('CSV解析用の処理を読み込めませんでした'),
+    })
     expect(ParserWorker.instances[0].terminate).toHaveBeenCalledOnce()
     act(() => result.current.parseFile(new File(['csv'], 'valid.csv')))
     act(() => ParserWorker.instances[1].complete())

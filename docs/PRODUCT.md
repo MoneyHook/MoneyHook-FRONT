@@ -22,5 +22,7 @@ Go APIを利用する家計管理SPA。画面の正確なrouteは[`src/app/route
 
 - neutral中心の低彩度、余白、文字階層、subtle borderで整理する。gradient・強いshadow・glass・装飾cardを多用しない。
 - 主要操作と選択状態を明確にし、focus・hover・disabled・error・収支を色だけで区別しない。
+- 入力エラーは該当する欄の近くに、小さな赤い「！」アイコンと修正方法を表示する。入力欄の枠で該当箇所を示し、フォーカス中はフォーカス色を使う。
+- 取引フォームは保存時に項目の直下へ入力エラーを表示し、最初の該当項目へフォーカスを移す。上限を超えた入力は欄に残し、変更に合わせて再判定する。新規サブカテゴリ名は選択シートで確定するときに検証する。
 - light/darkで同じ意味のsemantic color tokenを使う。
 - 768px以下はbottom navigation、769px以上はSidebar。主要操作へ両方から到達可能にする。

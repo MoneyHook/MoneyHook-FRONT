@@ -1,9 +1,10 @@
 import { type ColumnDef, tableFeatures, useTable } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { CheckCircle2, Info, Pencil } from 'lucide-react'
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react'
 
 import type { TimelineTransaction } from '@/shared/api/generated/model/timelineTransaction'
+import { FieldError } from '@/shared/components/field-error'
 import { Button } from '@/shared/components/ui/button'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import {
@@ -20,6 +21,7 @@ import { cn } from '@/shared/lib/utils'
 import {
   type DuplicateCandidatesByRowId,
   type ImportRow,
+  type ImportRowError,
 } from '../../model/csv-import'
 import type { Categories, CsvImportDispatch, Payments } from '../../types'
 import { categorySubcategories } from '../category-utils'
@@ -31,6 +33,30 @@ const previewGridColumns =
 
 function formatAmount(value: number) {
   return `¥${value.toLocaleString('ja-JP')}`
+}
+
+function ImportEditCell({
+  row,
+  field,
+  children,
+}: {
+  row: ImportRow
+  field: ImportRowError['field']
+  children: (props: {
+    'aria-describedby'?: string
+    'aria-invalid'?: true
+  }) => ReactNode
+}) {
+  const error = row.errors.find((item) => item.field === field)
+  const errorId = `csv-row-${row.id}-${field}-error`
+  return (
+    <div className="grid gap-1">
+      {children(
+        error ? { 'aria-describedby': errorId, 'aria-invalid': true } : {},
+      )}
+      <FieldError id={errorId}>{error?.message}</FieldError>
+    </div>
+  )
 }
 
 function DuplicateCandidatesDialog({
@@ -133,13 +159,18 @@ export function PreviewTable({
         header: '日付',
         cell: ({ row }) =>
           editingId === row.original.id ? (
-            <Input
-              aria-label="日付"
-              value={row.original.date}
-              onChange={(event) =>
-                setRow(row.original.id, { date: event.target.value })
-              }
-            />
+            <ImportEditCell field="date" row={row.original}>
+              {(invalidProps) => (
+                <Input
+                  {...invalidProps}
+                  aria-label="日付"
+                  value={row.original.date}
+                  onChange={(event) =>
+                    setRow(row.original.id, { date: event.target.value })
+                  }
+                />
+              )}
+            </ImportEditCell>
           ) : (
             row.original.date || '不正'
           ),
@@ -149,13 +180,18 @@ export function PreviewTable({
         header: '取引名',
         cell: ({ row }) =>
           editingId === row.original.id ? (
-            <Input
-              aria-label="取引名"
-              value={row.original.name}
-              onChange={(event) =>
-                setRow(row.original.id, { name: event.target.value })
-              }
-            />
+            <ImportEditCell field="name" row={row.original}>
+              {(invalidProps) => (
+                <Input
+                  {...invalidProps}
+                  aria-label="取引名"
+                  value={row.original.name}
+                  onChange={(event) =>
+                    setRow(row.original.id, { name: event.target.value })
+                  }
+                />
+              )}
+            </ImportEditCell>
           ) : (
             <span className="block truncate">
               {row.original.name || '（空欄）'}
@@ -167,13 +203,18 @@ export function PreviewTable({
         header: '金額',
         cell: ({ row }) =>
           editingId === row.original.id ? (
-            <Input
-              aria-label="金額"
-              value={row.original.amount}
-              onChange={(event) =>
-                setRow(row.original.id, { amount: event.target.value })
-              }
-            />
+            <ImportEditCell field="amount" row={row.original}>
+              {(invalidProps) => (
+                <Input
+                  {...invalidProps}
+                  aria-label="金額"
+                  value={row.original.amount}
+                  onChange={(event) =>
+                    setRow(row.original.id, { amount: event.target.value })
+                  }
+                />
+              )}
+            </ImportEditCell>
           ) : (
             <span className="tabular-nums">
               {row.original.amount
@@ -187,23 +228,31 @@ export function PreviewTable({
         header: 'カテゴリ',
         cell: ({ row }) =>
           editingId === row.original.id ? (
-            <SelectField
-              aria-label="カテゴリ"
-              value={row.original.categoryId}
-              onValueChange={(value) =>
-                setRow(row.original.id, {
-                  categoryId: value,
-                  subcategoryId: '',
-                })
-              }
-            >
-              <option value="">選択してください</option>
-              {categories.map((category) => (
-                <option key={category.category_id} value={category.category_id}>
-                  {category.category_name}
-                </option>
-              ))}
-            </SelectField>
+            <ImportEditCell field="category" row={row.original}>
+              {(invalidProps) => (
+                <SelectField
+                  {...invalidProps}
+                  aria-label="カテゴリ"
+                  value={row.original.categoryId}
+                  onValueChange={(value) =>
+                    setRow(row.original.id, {
+                      categoryId: value,
+                      subcategoryId: '',
+                    })
+                  }
+                >
+                  <option value="">選択してください</option>
+                  {categories.map((category) => (
+                    <option
+                      key={category.category_id}
+                      value={category.category_id}
+                    >
+                      {category.category_name}
+                    </option>
+                  ))}
+                </SelectField>
+              )}
+            </ImportEditCell>
           ) : (
             (categories.find(
               (category) => category.category_id === row.original.categoryId,
@@ -219,23 +268,28 @@ export function PreviewTable({
             row.original.categoryId,
           )
           return editingId === row.original.id ? (
-            <SelectField
-              aria-label="サブカテゴリ"
-              value={row.original.subcategoryId}
-              onValueChange={(value) =>
-                setRow(row.original.id, { subcategoryId: value })
-              }
-            >
-              <option value="">選択してください</option>
-              {subcategories.map((subcategory) => (
-                <option
-                  key={subcategory.sub_category_id}
-                  value={subcategory.sub_category_id}
+            <ImportEditCell field="subcategory" row={row.original}>
+              {(invalidProps) => (
+                <SelectField
+                  {...invalidProps}
+                  aria-label="サブカテゴリ"
+                  value={row.original.subcategoryId}
+                  onValueChange={(value) =>
+                    setRow(row.original.id, { subcategoryId: value })
+                  }
                 >
-                  {subcategory.sub_category_name}
-                </option>
-              ))}
-            </SelectField>
+                  <option value="">選択してください</option>
+                  {subcategories.map((subcategory) => (
+                    <option
+                      key={subcategory.sub_category_id}
+                      value={subcategory.sub_category_id}
+                    >
+                      {subcategory.sub_category_name}
+                    </option>
+                  ))}
+                </SelectField>
+              )}
+            </ImportEditCell>
           ) : (
             (subcategories.find(
               (subcategory) =>
@@ -343,12 +397,14 @@ export function PreviewTable({
                   <div
                     key={row.id}
                     className={cn(
-                      'absolute top-0 left-0 grid w-full items-center gap-2 border-b px-3 py-2 text-sm',
+                      'absolute top-0 left-0 grid w-full gap-2 border-b px-3 py-2 text-sm',
+                      editingId === row.original.id
+                        ? 'items-start'
+                        : 'items-center',
                       previewGridColumns,
-                      row.original.errors.length
-                        ? 'bg-destructive/5'
-                        : duplicateCandidates.has(row.original.id) &&
-                            'bg-warning/10',
+                      !row.original.errors.length &&
+                        duplicateCandidates.has(row.original.id) &&
+                        'bg-warning/10',
                     )}
                     data-index={virtualRow.index}
                     ref={virtualizer.measureElement}
@@ -362,13 +418,14 @@ export function PreviewTable({
                         <table.FlexRender cell={cell} />
                       </div>
                     ))}
-                    {row.original.errors.length ? (
-                      <p className="col-span-8 -mt-1 text-xs text-destructive">
+                    {editingId !== row.original.id &&
+                    row.original.errors.length ? (
+                      <FieldError className="col-span-8 -mt-1">
                         {row.original.sourceRowNumber}行目:{' '}
                         {row.original.errors
                           .map((error) => error.message)
                           .join(' ')}
-                      </p>
+                      </FieldError>
                     ) : null}
                   </div>
                 )

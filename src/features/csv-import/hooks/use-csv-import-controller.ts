@@ -50,8 +50,11 @@ export function useCsvImportController(onImported: () => Promise<void>) {
           type: 'patch',
           patch: {
             importing: false,
-            error:
-              '取引を登録できませんでした。内容を確認して、もう一度お試しください。',
+            error: {
+              source: 'processing',
+              message:
+                '取引を登録できませんでした。内容を確認して、もう一度お試しください。',
+            },
           },
         }),
     })
@@ -130,7 +133,10 @@ export function useCsvImportController(onImported: () => Promise<void>) {
           previewRows: [],
           error:
             dataRowCount > MAX_ROWS
-              ? 'データ行数は10,000行以下にしてください。'
+              ? {
+                  source: 'file',
+                  message: 'データ行数は10,000行以下にしてください。',
+                }
               : null,
         },
       })

@@ -4,8 +4,9 @@ import type {
   ReactElement,
   ReactNode,
 } from 'react'
-import { Children, cloneElement, isValidElement } from 'react'
+import { Children, cloneElement, isValidElement, useId, useState } from 'react'
 
+import { FieldError } from '@/shared/components/field-error'
 import {
   Select,
   SelectContent,
@@ -15,6 +16,27 @@ import {
 } from '@/shared/components/ui/select'
 import { cn } from '@/shared/lib/utils'
 
+function familyFieldError(
+  input: HTMLInputElement | HTMLSelectElement,
+  label: string,
+) {
+  if (input.validity.valid) return undefined
+  if (input.validity.valueMissing) {
+    return input instanceof HTMLSelectElement
+      ? `${label}を選択してください`
+      : `${label}を入力してください`
+  }
+  if (
+    input instanceof HTMLInputElement &&
+    input.type === 'number' &&
+    input.min &&
+    input.max
+  ) {
+    return `${input.min}〜${Number(input.max).toLocaleString('ja-JP')}の整数で入力してください`
+  }
+  return '入力内容を確認してください'
+}
+
 export function FamilyField({
   label,
   children,
@@ -22,15 +44,56 @@ export function FamilyField({
   label: string
   children: ReactNode
 }) {
-  const id = `family-field-${label.replace(/[^\p{L}\p{N}]+/gu, '-')}`
-  const control = isValidElement(children)
-    ? cloneElement(children, { id } as { id: string })
+  const id = useId()
+  const errorId = `${id}-error`
+  const [error, setError] = useState<string>()
+  const control = isValidElement<ComponentProps<'input'>>(children)
+    ? cloneElement(children, {
+        id,
+        ...(error && {
+          'aria-invalid': true,
+          'aria-describedby': [children.props['aria-describedby'], errorId]
+            .filter(Boolean)
+            .join(' '),
+        }),
+      })
     : children
 
   return (
-    <div className="grid gap-2 text-sm font-medium">
+    <div
+      className="grid gap-2 text-sm font-medium"
+      onInvalid={(event) => {
+        const input = event.target
+        if (!(
+          input instanceof HTMLInputElement ||
+          input instanceof HTMLSelectElement
+        ))
+          return
+
+        event.preventDefault()
+        setError(familyFieldError(input, label))
+        if (
+          input === input.form?.querySelector('input:invalid, select:invalid')
+        ) {
+          requestAnimationFrame(() => document.getElementById(id)?.focus())
+        }
+      }}
+      onChange={(event) => {
+        const input = event.target
+        if (
+          error &&
+          (input instanceof HTMLInputElement ||
+            input instanceof HTMLSelectElement)
+        ) {
+          setError(familyFieldError(input, label))
+        }
+      }}
+    >
       <label htmlFor={id}>{label}</label>
       {control}
+      <FieldError id={errorId} role="alert">
+        {error}
+      </FieldError>
     </div>
   )
 }
@@ -87,6 +150,8 @@ export function FamilySelect({
       }
     >
       <SelectTrigger
+        aria-describedby={props['aria-describedby']}
+        aria-invalid={props['aria-invalid']}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         className={cn('h-10 w-full', className)}

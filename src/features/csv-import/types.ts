@@ -34,7 +34,7 @@ export type CsvImportState = {
   defaults: Partial<ImportDefaults>
   previewRows: ImportRow[]
   parsedEncoding: string | null
-  error: string | null
+  error: { source: 'file' | 'processing'; message: string } | null
   importing: boolean
   importedCount: number
 }

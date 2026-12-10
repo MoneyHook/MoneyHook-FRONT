@@ -43,15 +43,18 @@ export function CsvImportView({
   return (
     <main className="motion-route-enter mx-auto w-full max-w-6xl px-5 pt-8 pb-24 md:px-10 md:pt-12">
       <CsvImportHeader />
-      {state.error ? (
+      {state.error?.source === 'processing' ? (
         <Alert className="mt-6" variant="destructive">
           <AlertCircle aria-hidden="true" />
           <AlertTitle>CSVを処理できませんでした</AlertTitle>
-          <AlertDescription>{state.error}</AlertDescription>
+          <AlertDescription>{state.error.message}</AlertDescription>
         </Alert>
       ) : null}
       <section className="grid gap-5 py-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <CsvImportSetup
+          error={
+            state.error?.source === 'file' ? state.error.message : undefined
+          }
           file={state.file}
           importing={state.importing}
           onParseFile={controller.parseFile}
