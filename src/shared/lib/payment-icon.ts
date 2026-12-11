@@ -1,3 +1,8 @@
+import {
+  cardVariantIconRules,
+  type PaymentIconRule,
+} from './payment-card-variants'
+
 type PaymentIconInput = {
   paymentName: string
   paymentTypeName?: string | null
@@ -5,11 +10,6 @@ type PaymentIconInput = {
 
 type PaymentKind = 'bank' | 'card' | 'cash' | 'qr' | 'transfer'
 type BrandedPaymentKind = Exclude<PaymentKind, 'cash' | 'transfer'>
-type PaymentIconRule = {
-  aliases: string[]
-  fileName: string
-  exact?: boolean
-}
 
 const iconPath = (fileName: string) => `/payment-icons/${fileName}.svg`
 
@@ -73,6 +73,68 @@ function getPaymentKind(
 const namedCardIcons: PaymentIconRule[] = [
   { aliases: ['デビット', 'Debit'], fileName: 'generic_debit' },
   {
+    aliases: ['イオンカードセレクト', 'AEON Card Select'],
+    fileName: 'card_aeon_select',
+  },
+  {
+    aliases: [
+      'イオンゴールド',
+      'イオンカードゴールド',
+      'イオンカードセレクト ゴールド',
+      'イオンカードセレクト(ゴールド)',
+      'AEON Gold',
+      'AEON Card Gold',
+      'AEON Card Select Gold',
+    ],
+    fileName: 'card_aeon_gold',
+  },
+  {
+    aliases: ['イオンSuicaカード', 'イオンスイカカード', 'AEON Suica Card'],
+    fileName: 'card_aeon_suica',
+  },
+  {
+    aliases: ['イオンSuica', 'AEON Suica'],
+    fileName: 'card_aeon_suica',
+    exact: true,
+  },
+  {
+    aliases: ['イオンJMBカード', 'AEON JMB Card'],
+    fileName: 'card_aeon_jmb',
+  },
+  {
+    aliases: ['イオンJMB', 'AEON JMB'],
+    fileName: 'card_aeon_jmb',
+    exact: true,
+  },
+  {
+    aliases: [
+      'イオンカード(ミニオンズ)',
+      'イオンカード ミニオンズ',
+      'イオンカードセレクト(ミニオンズ)',
+      'イオンカードセレクト ミニオンズ',
+      'AEON Card Minions',
+      'AEON Card Select Minions',
+    ],
+    fileName: 'card_aeon_minions',
+  },
+  { aliases: ['TGC CARD', 'TGCカード'], fileName: 'card_tgc' },
+  {
+    aliases: ['ウエルシアカード', 'ウェルシアカード', 'Welcia Card'],
+    fileName: 'card_welcia',
+  },
+  { aliases: ['マルエツカード', 'Maruetsu Card'], fileName: 'card_maruetsu' },
+  {
+    aliases: [
+      'イオン銀行キャッシュ＋デビット',
+      'イオン銀行キャッシュプラスデビット',
+      'イオン銀行デビット',
+      'イオンデビット',
+      'AEON Bank Cash+Debit',
+      'AEON Debit',
+    ],
+    fileName: 'card_aeon_debit',
+  },
+  {
     aliases: [
       'Amazon Mastercard',
       'Amazon Prime Mastercard',
@@ -90,6 +152,53 @@ const namedCardIcons: PaymentIconRule[] = [
       'ビックカメラSuicaカード',
     ],
     fileName: 'card_view',
+  },
+  {
+    aliases: ['ENEOSカード', 'ENEOS Card', 'エネオスカード'],
+    fileName: 'card_eneos',
+  },
+  {
+    aliases: [
+      'apollostation card',
+      'apollostation THE GOLD',
+      'apollostation THE PLATINUM',
+      'アポロステーションカード',
+      '出光カード',
+      '出光ゴールドカード',
+      'まいどプラス',
+      'apollostation Pontaクレジットカード',
+      'apollostation スターレックスカード',
+      'シェル Pontaクレジットカード',
+      'シェル スターレックスカード',
+    ],
+    fileName: 'card_apollostation',
+  },
+  {
+    aliases: [
+      'コスモ・ザ・カード',
+      'コスモカード',
+      'COSMO THE CARD',
+      'COSMO CARD',
+    ],
+    fileName: 'card_cosmo',
+  },
+  {
+    aliases: [
+      'キグナスカード',
+      'キグナスジャックスカード',
+      'キグナスオブリカード',
+      'KYGNUS CARD',
+      'KYGNUS JACCS CARD',
+    ],
+    fileName: 'card_kygnus',
+  },
+  {
+    aliases: [
+      'Usappy Card プラス',
+      'Usappy Card Plus',
+      'うさっぴぃカードプラス',
+    ],
+    fileName: 'card_usappy',
   },
 ]
 
@@ -132,6 +241,20 @@ const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
     { aliases: ['ゆうちょ', 'Japan Post'], fileName: 'bank_yucho' },
   ],
   card: [
+    ...cardVariantIconRules,
+    { aliases: ['ENEOS', 'エネオス'], fileName: 'card_eneos', exact: true },
+    {
+      aliases: ['apollostation', 'アポロステーション', '出光'],
+      fileName: 'card_apollostation',
+      exact: true,
+    },
+    { aliases: ['COSMO', 'コスモ'], fileName: 'card_cosmo', exact: true },
+    { aliases: ['KYGNUS', 'キグナス'], fileName: 'card_kygnus', exact: true },
+    {
+      aliases: ['ガソリンカード', '給油カード'],
+      fileName: 'generic_fuel_card',
+      exact: true,
+    },
     { aliases: ['イオンカード', 'AEON Card', 'イオン'], fileName: 'card_aeon' },
     {
       aliases: [
@@ -184,9 +307,6 @@ const brandedIcons: Record<BrandedPaymentKind, PaymentIconRule[]> = {
         'SMBCカード',
         '三井住友',
         'SMBC',
-        'Oliveフレキシブルペイ',
-        'Olive',
-        'オリーブ',
       ],
       fileName: 'card_smbc',
     },
