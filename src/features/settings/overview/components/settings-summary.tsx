@@ -86,7 +86,7 @@ export function SettingsSummary() {
           to="/app/settings/budget"
         />
         <SummaryCard
-          description="取引で使うサブカテゴリの表示を設定します。"
+          description="取引の初期値とサブカテゴリの表示を設定します。"
           icon={Tags}
           title="カテゴリ・サブカテゴリ"
           to="/app/settings/categories"
