@@ -2,6 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import {
+  readDefaultCategory,
+  resolveDefaultCategory,
+} from '@/shared/lib/default-category'
+import {
   clearDefaultPaymentId,
   readDefaultPaymentId,
 } from '@/shared/lib/default-payment'
@@ -68,8 +72,24 @@ export function useTransactionFormController(
             fixed: transaction.fixed_flg,
             paymentId: transaction.payment_id,
           }
-        : createNewTransactionValues(undefined, defaultPaymentId),
-    [defaultPaymentId, transaction],
+        : {
+            ...createNewTransactionValues(undefined, defaultPaymentId),
+            ...(!isEdit &&
+            !extension.references &&
+            categoriesQuery.data?.status === 200
+              ? resolveDefaultCategory(
+                  categoriesQuery.data.data.category_list ?? [],
+                  readDefaultCategory(),
+                )
+              : {}),
+          },
+    [
+      categoriesQuery.data,
+      defaultPaymentId,
+      extension.references,
+      isEdit,
+      transaction,
+    ],
   )
   const draft = useTransactionDraft(transaction?.version)
   const formOverride = draft.form

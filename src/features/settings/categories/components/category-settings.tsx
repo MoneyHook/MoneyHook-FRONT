@@ -14,8 +14,21 @@ import {
   AlertTitle,
 } from '@/shared/components/ui/alert'
 import { Button } from '@/shared/components/ui/button'
+import { Card } from '@/shared/components/ui/card'
 import { Checkbox } from '@/shared/components/ui/checkbox'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/shared/components/ui/select'
 import { getCategoryPresentation } from '@/shared/lib/category-presentation'
+import {
+  readDefaultCategory,
+  resolveDefaultCategory,
+  saveDefaultCategory,
+} from '@/shared/lib/default-category'
 import { cn } from '@/shared/lib/utils'
 
 import { SettingsSection } from '../../components/settings-section'
@@ -44,6 +57,21 @@ export function CategorySettings({
         : [],
     [categoriesQuery.data],
   )
+  const [saved, setSaved] = useState(readDefaultCategory)
+  const { categoryId, subcategoryId } = resolveDefaultCategory(
+    categories,
+    saved,
+  )
+  const subcategories =
+    categories
+      .find((category) => category.category_id === categoryId)
+      ?.sub_category_list.filter((item) => item.enable) ?? []
+  const changeDefault = (categoryId: string, subcategoryId: string) => {
+    const next = { categoryId, subcategoryId }
+    saveDefaultCategory(next)
+    setSaved(next)
+  }
+
   const changeVisibility = async (
     subcategoryId: string,
     enable: boolean,
@@ -54,6 +82,9 @@ export function CategorySettings({
     setPendingSubcategoryId(subcategoryId)
     try {
       await setVisibility(subcategoryId, enable)
+      if (!enable && saved?.subcategoryId === subcategoryId) {
+        changeDefault(saved.categoryId, '')
+      }
     } catch (error) {
       toast.error(
         error instanceof Error
@@ -67,7 +98,7 @@ export function CategorySettings({
 
   return (
     <SettingsSection
-      description="取引の入力時に表示するサブカテゴリをカテゴリごとに設定できます。"
+      description="新しい取引の初期値と、入力時に表示するサブカテゴリを設定できます。"
       icon={Tags}
       showHeader={showHeader}
       title="カテゴリ・サブカテゴリ"
@@ -99,6 +130,68 @@ export function CategorySettings({
       (!categoriesQuery.isError || categoriesQuery.data) ? (
         categories.length ? (
           <div className="space-y-3">
+            <Card className="grid gap-4 rounded-xl border p-4 sm:grid-cols-2">
+              <div className="min-w-0 space-y-2">
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="default-category"
+                >
+                  デフォルトのカテゴリ
+                </label>
+                <Select
+                  disabled={pendingSubcategoryId !== null}
+                  value={categoryId || 'none'}
+                  onValueChange={(value) =>
+                    changeDefault(value === 'none' ? '' : value, '')
+                  }
+                >
+                  <SelectTrigger className="w-full" id="default-category">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">設定しない</SelectItem>
+                    {categories.map((category) => (
+                      <SelectItem
+                        key={category.category_id}
+                        value={category.category_id}
+                      >
+                        {category.category_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="min-w-0 space-y-2">
+                <label
+                  className="text-sm font-medium"
+                  htmlFor="default-subcategory"
+                >
+                  デフォルトのサブカテゴリ
+                </label>
+                <Select
+                  disabled={!categoryId || pendingSubcategoryId !== null}
+                  value={subcategoryId || 'none'}
+                  onValueChange={(value) =>
+                    changeDefault(categoryId, value === 'none' ? '' : value)
+                  }
+                >
+                  <SelectTrigger className="w-full" id="default-subcategory">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">設定しない</SelectItem>
+                    {subcategories.map((item) => (
+                      <SelectItem
+                        key={item.sub_category_id}
+                        value={item.sub_category_id}
+                      >
+                        {item.sub_category_name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </Card>
             <Accordion collapsible type="single">
               {categories.map((category) => {
                 const categoryPresentation = getCategoryPresentation(
