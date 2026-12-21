@@ -18,6 +18,7 @@ servers:
     description: Local Docker/development server
 tags:
   - name: Health
+  - name: Savings
   - name: Budget
   - name: Settings
   - name: Transaction
@@ -299,6 +300,89 @@ paths:
               schema: { $ref: '#/components/schemas/V1PaymentsResponse' }
         '400': { $ref: '#/components/responses/V1BadRequest' }
         '401': { $ref: '#/components/responses/V1Unauthorized' }
+        '409': { $ref: '#/components/responses/AuthIdentityConflict' }
+        '500': { $ref: '#/components/responses/V1InternalError' }
+
+  /api/v1/savings:
+    get:
+      tags: [Savings]
+      operationId: listV1Savings
+      security: [BearerAuth: []]
+      responses:
+        '200':
+          description: Personal balances ordered by recording date descending
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/V1SavingsRecord' }
+        '401': { $ref: '#/components/responses/V1Unauthorized' }
+        '409': { $ref: '#/components/responses/AuthIdentityConflict' }
+        '500': { $ref: '#/components/responses/V1InternalError' }
+    post:
+      tags: [Savings]
+      operationId: createV1Savings
+      security: [BearerAuth: []]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/V1SavingsInput' }
+      responses:
+        '204':
+          description: Change saved
+        '400': { $ref: '#/components/responses/V1BadRequest' }
+        '401': { $ref: '#/components/responses/V1Unauthorized' }
+        '409':
+          description: Duplicate recording date or authentication identity conflict
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/V1ErrorResponse' }
+        '422': { $ref: '#/components/responses/V1ValidationError' }
+        '500': { $ref: '#/components/responses/V1InternalError' }
+  /api/v1/savings/{id}:
+    put:
+      tags: [Savings]
+      operationId: updateV1Savings
+      security: [BearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[1-9][0-9]*$' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/V1SavingsInput' }
+      responses:
+        '204':
+          description: Change saved
+        '400': { $ref: '#/components/responses/V1BadRequest' }
+        '401': { $ref: '#/components/responses/V1Unauthorized' }
+        '404': { $ref: '#/components/responses/V1NotFound' }
+        '409':
+          description: Duplicate recording date or authentication identity conflict
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/V1ErrorResponse' }
+        '422': { $ref: '#/components/responses/V1ValidationError' }
+        '500': { $ref: '#/components/responses/V1InternalError' }
+    delete:
+      tags: [Savings]
+      operationId: deleteV1Savings
+      security: [BearerAuth: []]
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^[1-9][0-9]*$' }
+      responses:
+        '204':
+          description: Change saved
+        '400': { $ref: '#/components/responses/V1BadRequest' }
+        '401': { $ref: '#/components/responses/V1Unauthorized' }
+        '404': { $ref: '#/components/responses/V1NotFound' }
         '409': { $ref: '#/components/responses/AuthIdentityConflict' }
         '500': { $ref: '#/components/responses/V1InternalError' }
 
@@ -6332,6 +6416,20 @@ components:
           description: Trimmed name to find, expose, or create. Mutually exclusive with `sub_category_id`.
         fixed_flg: { type: boolean }
         payment_id: { $ref: '#/components/schemas/NullableIdentifier' }
+    V1SavingsInput:
+      type: object
+      required: [recorded_on, amount]
+      properties:
+        recorded_on: { type: string, format: date }
+        amount: { type: integer, format: int64, minimum: 0, maximum: 9007199254740991 }
+        memo: { type: string, maxLength: 500 }
+    V1SavingsRecord:
+      allOf:
+        - { $ref: '#/components/schemas/V1SavingsInput' }
+        - type: object
+          required: [id]
+          properties:
+            id: { type: string }
     V1BudgetRequest:
       type: object
       additionalProperties: false
