@@ -1,3 +1,6 @@
+import { ChevronRight, PiggyBank } from 'lucide-react'
+import { Link } from 'react-router-dom'
+
 import { ErrorState } from '@/shared/components/app-state'
 import { cn } from '@/shared/lib/utils'
 
@@ -64,6 +67,17 @@ export function HomeDashboard({
           </div>
         ) : null}
       </div>
+      <Link
+        className="mt-4 flex items-center gap-3 rounded-2xl bg-card px-4 py-4 text-sm font-semibold hover:bg-muted sm:px-6"
+        to="/app/savings"
+      >
+        <PiggyBank className="size-5 text-primary" aria-hidden />
+        貯金メモ
+        <ChevronRight
+          className="ml-auto size-4 text-muted-foreground"
+          aria-hidden
+        />
+      </Link>
     </section>
   )
 }
