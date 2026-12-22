@@ -17,6 +17,11 @@ import {
 } from './ui/alert-dialog'
 import { buttonVariants } from './ui/button'
 
+const confirmationButton = {
+  size: 'lg',
+  className: 'bg-clip-border focus-visible:ring-2 focus-visible:ring-inset',
+} as const
+
 export function ConfirmationProvider({ children }: { children: ReactNode }) {
   const [options, setOptions] = useState<ConfirmationOptions | null>(null)
   const [open, setOpen] = useState(false)
@@ -66,6 +71,9 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
         }}
       >
         <AlertDialogContent
+          onOverlayClick={
+            options?.dismissOnOverlayClick ? () => finish(false) : undefined
+          }
           onCloseAutoFocus={(event) => {
             event.preventDefault()
             if (returnFocus.current?.isConnected) returnFocus.current.focus()
@@ -77,13 +85,20 @@ export function ConfirmationProvider({ children }: { children: ReactNode }) {
               {options?.description}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => finish(false)}>
+          <AlertDialogFooter className="sm:grid sm:grid-cols-2 sm:justify-self-end">
+            <AlertDialogCancel
+              className={buttonVariants({
+                ...confirmationButton,
+                variant: 'outline',
+              })}
+              onClick={() => finish(false)}
+            >
               キャンセル
             </AlertDialogCancel>
             <AlertDialogAction
               className={buttonVariants({
                 variant: options?.destructive ? 'destructive' : 'default',
+                ...confirmationButton,
               })}
               onClick={() => finish(true)}
             >
