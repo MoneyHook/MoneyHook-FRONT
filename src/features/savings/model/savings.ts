@@ -1,11 +1,11 @@
 import type { V1SavingsRecord } from '@/shared/api/generated/model'
 
 export const yen = (amount: number) => '¥' + amount.toLocaleString('ja-JP')
-export function today(now = new Date()) {
+export function formatLocalDate(date: Date) {
   return [
-    now.getFullYear(),
-    String(now.getMonth() + 1).padStart(2, '0'),
-    String(now.getDate()).padStart(2, '0'),
+    String(date.getFullYear()).padStart(4, '0'),
+    String(date.getMonth() + 1).padStart(2, '0'),
+    String(date.getDate()).padStart(2, '0'),
   ].join('-')
 }
 
@@ -39,7 +39,7 @@ export function difference(current: number, previous?: number) {
 export function chartData(
   records: V1SavingsRecord[],
   months: number,
-  end = today(),
+  end = formatLocalDate(new Date()),
 ) {
   const start = new Date(end + 'T00:00:00Z')
   const day = start.getUTCDate()
