@@ -10,7 +10,25 @@ describe('貯金メモ', () => {
     expect(difference(1850000, 1800000)?.label).toBe('+¥50,000（+2.8%）')
     expect(difference(100, 100)?.label).toBe('¥0（0.0%）')
   })
-  it('月末で期間を区切り、記録がある日だけを古い順に返す', () => {
+  it('期間開始時と最終日に残高を繰り越し、初回記録前は補わない', () => {
+    const records = [
+      { id: '2', recorded_on: '2026-04-01', amount: 130000 },
+      { id: '1', recorded_on: '2026-01-01', amount: 100000 },
+    ]
+    expect(chartData(records, 6, '2026-08-31')).toEqual([
+      { date: Date.parse('2026-02-28'), amount: 100000 },
+      { date: Date.parse('2026-04-01'), amount: 130000 },
+      { date: Date.parse('2026-08-31'), amount: 130000 },
+    ])
+    expect(chartData(records, 1, '2026-08-31').map((p) => p.amount)).toEqual([
+      130000, 130000,
+    ])
+    expect(chartData(records, 0, '2026-02-01').map((p) => p.amount)).toEqual([
+      100000, 100000,
+    ])
+    expect(chartData([], 6, '2026-02-01')).toEqual([])
+  })
+  it('月末で期間を区切り、境界日の記録を重複させない', () => {
     const records = [
       '2026-08-31',
       '2026-02-28',
@@ -24,7 +42,7 @@ describe('貯金メモ', () => {
     const amounts = (months: number) =>
       chartData(records, months, '2026-08-31').map((p) => p.amount)
     expect(amounts(6)).toEqual([1, 0])
-    expect(amounts(12)).toEqual([2, 1, 0])
+    expect(amounts(12)).toEqual([3, 2, 1, 0])
     expect(amounts(0)).toEqual([3, 2, 1, 0])
     expect(difference(records[0].amount, records[2].amount)?.delta).toBe(-2)
   })

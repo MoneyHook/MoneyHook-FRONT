@@ -59,7 +59,11 @@ APIを正本とし、永続キャッシュは成功レスポンスの初期表�
 
 semantic color tokenを使い、生のHEX/RGB/HSL/色名は`app/styles/tokens.css`だけに置く。page・feature・shared・SVG・inline styleへの直書きを避け、不足tokenはlight/dark両方に定義する。検出は`scripts/check-semantic-colors.mjs`。
 
-shadcn primitiveは`shared/components/ui/`、共通の組み合わせは`shared/components/`。確認はshadcnの`AlertDialog`に統一し、ブラウザ標準の`alert`・`confirm`・`prompt`は使わない。非同期処理の途中で確認する場合は`useConfirmation`を使い、取り消し時は後続の保存・削除を実行しない。[UI方針](PRODUCT.md#ui方針)も参照する。
+UI部品は原則としてshadcn/uiを使う。`shared/components/ui/`と共通の組み合わせを置く`shared/components/`を先に確認し、未導入の部品は`components.json`に従って追加する。日付選択は日本語の`Calendar`を使い、入力欄から開く場合は`Popover`と`Button`を組み合わせる。`Input type="date"`もブラウザ標準のカレンダーになるため使わない。
+
+実装前とレビュー時に、ラベル、入力欄、ボタン、選択・確認操作を含め、対応する部品を使っているか確認する。shadcn/uiで要件を満たせない場合は理由を明記する。
+
+確認はshadcnの`AlertDialog`に統一し、ブラウザ標準の`alert`・`confirm`・`prompt`は使わない。非同期処理の途中で確認する場合は`useConfirmation`を使い、取り消し時は後続の保存・削除を実行しない。背景タップでの取り消しは`dismissOnOverlayClick`を有効にした場合に限る。[UI方針](PRODUCT.md#ui方針)も参照する。
 
 ## テスト
 
