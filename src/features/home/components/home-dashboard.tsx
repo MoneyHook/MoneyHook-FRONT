@@ -2,6 +2,7 @@ import { ChevronRight, PiggyBank } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { ErrorState } from '@/shared/components/app-state'
+import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
 import { useHomeDashboardController } from '../hooks/use-home-dashboard-controller'
@@ -67,17 +68,20 @@ export function HomeDashboard({
           </div>
         ) : null}
       </div>
-      <Link
-        className="mt-4 flex items-center gap-3 rounded-2xl bg-card px-4 py-4 text-sm font-semibold hover:bg-muted sm:px-6"
-        to="/app/savings"
+      <Button
+        asChild
+        variant="ghost"
+        className="mt-4 flex h-auto w-full justify-start gap-3 rounded-2xl bg-card px-4 py-4 font-semibold transition-colors duration-150 hover:border-primary/40 hover:bg-card motion-reduce:transition-none sm:px-6 dark:hover:bg-card"
       >
-        <PiggyBank className="size-5 text-primary" aria-hidden />
-        貯金メモ
-        <ChevronRight
-          className="ml-auto size-4 text-muted-foreground"
-          aria-hidden
-        />
-      </Link>
+        <Link to="/app/savings">
+          <PiggyBank className="size-5 text-primary" aria-hidden />
+          貯金メモ
+          <ChevronRight
+            className="ml-auto size-4 text-muted-foreground duration-150 group-hover/button:text-primary motion-safe:transition-[color,translate] motion-safe:group-hover/button:translate-x-[3px]"
+            aria-hidden
+          />
+        </Link>
+      </Button>
     </section>
   )
 }

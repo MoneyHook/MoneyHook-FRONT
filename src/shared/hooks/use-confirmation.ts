@@ -11,6 +11,7 @@ export type ConfirmationOptions = {
   description: string
   actionLabel: string
   destructive?: boolean
+  dismissOnOverlayClick?: boolean
 }
 
 export const ConfirmationContext = createContext<

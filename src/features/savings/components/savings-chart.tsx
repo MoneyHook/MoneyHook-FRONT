@@ -35,13 +35,13 @@ export function SavingsChart({ records }: { records: V1SavingsRecord[] }) {
   return (
     <Card className="p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-semibold">貯金の推移</h2>
+        <h2 className="font-semibold">貯金残高の推移</h2>
         <div className="flex rounded-lg bg-muted p-1">
           {ranges.map(([n, label]) => (
             <Button
               key={n}
               size="sm"
-              variant={months === n ? 'outline' : 'ghost'}
+              variant={months === n ? 'default' : 'ghost'}
               aria-pressed={months === n}
               onClick={() =>
                 setSearch({ months: String(n) }, { replace: true })
@@ -55,7 +55,7 @@ export function SavingsChart({ records }: { records: V1SavingsRecord[] }) {
       {points.length < 2 ? (
         <p className="py-8 text-center text-sm text-muted-foreground">
           {points.length
-            ? '期間内に2件以上記録すると、推移を表示します。'
+            ? '次の記録から残高の変化を表示します。'
             : 'この期間の記録はありません。'}
         </p>
       ) : (
@@ -63,7 +63,12 @@ export function SavingsChart({ records }: { records: V1SavingsRecord[] }) {
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={points}
-              margin={{ top: 16, right: months ? 20 : 30, bottom: 4, left: 0 }}
+              margin={{
+                top: 16,
+                right: months === 6 ? 20 : 30,
+                bottom: 4,
+                left: 0,
+              }}
             >
               <CartesianGrid
                 stroke="var(--border)"
@@ -77,7 +82,7 @@ export function SavingsChart({ records }: { records: V1SavingsRecord[] }) {
                 ticks={points.map((p) => p.date)}
                 minTickGap={20}
                 tickFormatter={(value) =>
-                  dateLabel(value).slice(months ? 5 : 2)
+                  dateLabel(value).slice(months === 6 ? 5 : 2)
                 }
                 tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }}
                 axisLine={false}
@@ -109,6 +114,7 @@ export function SavingsChart({ records }: { records: V1SavingsRecord[] }) {
                 }}
               />
               <Line
+                type="linear"
                 dataKey="amount"
                 stroke="var(--chart-series-1)"
                 strokeWidth={2.5}

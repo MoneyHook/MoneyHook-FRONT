@@ -63,7 +63,7 @@ UI部品は原則としてshadcn/uiを使う。`shared/components/ui/`と共通�
 
 実装前とレビュー時に、ラベル、入力欄、ボタン、選択・確認操作を含め、対応する部品を使っているか確認する。shadcn/uiで要件を満たせない場合は理由を明記する。
 
-確認はshadcnの`AlertDialog`に統一し、ブラウザ標準の`alert`・`confirm`・`prompt`は使わない。非同期処理の途中で確認する場合は`useConfirmation`を使い、取り消し時は後続の保存・削除を実行しない。[UI方針](PRODUCT.md#ui方針)も参照する。
+確認はshadcnの`AlertDialog`に統一し、ブラウザ標準の`alert`・`confirm`・`prompt`は使わない。非同期処理の途中で確認する場合は`useConfirmation`を使い、取り消し時は後続の保存・削除を実行しない。背景タップでの取り消しは`dismissOnOverlayClick`を有効にした場合に限る。[UI方針](PRODUCT.md#ui方針)も参照する。
 
 ## テスト
 

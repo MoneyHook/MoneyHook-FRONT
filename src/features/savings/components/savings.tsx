@@ -60,6 +60,7 @@ export function Savings({ uid }: { uid: string }) {
           ' の貯金メモを削除します。この操作は取り消せません。',
         actionLabel: '削除する',
         destructive: true,
+        dismissOnOverlayClick: true,
       })
     ) {
       mutation.mutate(
