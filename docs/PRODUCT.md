@@ -21,6 +21,8 @@ Go APIを利用する家計管理SPA。画面の正確なrouteは[`src/app/route
 
 ## UI方針
 
+部品の選定は[shadcn/uiの利用方針](ARCHITECTURE.md#uiとカラー)を優先する。
+
 - neutral中心の低彩度、余白、文字階層、subtle borderで整理する。gradient・強いshadow・glass・装飾cardを多用しない。
 - 主要操作と選択状態を明確にし、focus・hover・disabled・error・収支を色だけで区別しない。
 - 入力エラーは該当する欄の近くに、小さな赤い「！」アイコンと修正方法を表示する。入力欄の枠で該当箇所を示し、フォーカス中はフォーカス色を使う。

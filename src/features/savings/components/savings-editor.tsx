@@ -1,4 +1,6 @@
+import { CalendarDays } from 'lucide-react'
 import { useState } from 'react'
+import { ja } from 'react-day-picker/locale'
 
 import type {
   V1SavingsInput,
@@ -6,6 +8,7 @@ import type {
 } from '@/shared/api/generated/model'
 import { FieldError } from '@/shared/components/field-error'
 import { Button } from '@/shared/components/ui/button'
+import { Calendar } from '@/shared/components/ui/calendar'
 import {
   Dialog,
   DialogContent,
@@ -13,8 +16,15 @@ import {
   DialogTitle,
 } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { Label } from '@/shared/components/ui/label'
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/shared/components/ui/popover'
+import { Textarea } from '@/shared/components/ui/textarea'
 
-import { today, validateSavings } from '../model/savings'
+import { formatLocalDate, validateSavings } from '../model/savings'
 
 type Props = {
   record: V1SavingsRecord | null
@@ -35,7 +45,11 @@ export function SavingsEditor({
   onSave,
   onClose,
 }: Props) {
-  const [date, setDate] = useState(record?.recorded_on ?? today())
+  const [selectedDate, setSelectedDate] = useState(() =>
+    record ? new Date(record.recorded_on + 'T00:00:00') : new Date(),
+  )
+  const date = formatLocalDate(selectedDate)
+  const [calendarOpen, setCalendarOpen] = useState(false)
   const [amount, setAmount] = useState(record?.amount.toString() ?? '')
   const [memo, setMemo] = useState(record?.memo ?? '')
   const [submitted, setSubmitted] = useState(false)
@@ -76,31 +90,83 @@ export function SavingsEditor({
             className="grid min-w-0 gap-5 text-sm font-medium"
           >
             <div className="grid gap-2">
-              <label htmlFor="savings-date">記録日</label>
-              <Input
-                className="h-11"
-                id="savings-date"
-                type="date"
-                value={date}
-                aria-invalid={!!errors.date || !!duplicate}
-                onChange={(e) => setDate(e.target.value)}
-              />
-              <FieldError>{errors.date}</FieldError>
-              {duplicate && (
-                <FieldError>
-                  この日付には記録があります。
-                  <button
+              <Label id="savings-date-label" htmlFor="savings-date">
+                記録日
+              </Label>
+              <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+                <PopoverTrigger asChild>
+                  <Button
+                    id="savings-date"
+                    aria-labelledby="savings-date-label savings-date"
                     type="button"
-                    className="underline"
+                    variant="outline"
+                    className="h-11 w-full justify-between border-input tabular-nums"
+                    aria-invalid={!!errors.date || !!duplicate}
+                    aria-describedby={
+                      errors.date || duplicate
+                        ? 'savings-date-error'
+                        : undefined
+                    }
+                  >
+                    {selectedDate.toLocaleDateString('ja-JP', {
+                      dateStyle: 'long',
+                    })}
+                    <CalendarDays
+                      aria-hidden
+                      className="text-muted-foreground"
+                    />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent
+                  align="start"
+                  collisionPadding={8}
+                  onOpenAutoFocus={(event) => {
+                    if (!(event.target instanceof HTMLElement)) return
+                    const selected =
+                      event.target.querySelector<HTMLButtonElement>(
+                        'button[data-selected-single="true"]',
+                      )
+                    if (selected) {
+                      event.preventDefault()
+                      selected.focus()
+                    }
+                  }}
+                  className="max-h-(--radix-popover-content-available-height) w-fit overflow-y-auto p-0"
+                >
+                  <Calendar
+                    aria-label="記録日を選択"
+                    mode="single"
+                    required
+                    locale={ja}
+                    defaultMonth={selectedDate}
+                    selected={selectedDate}
+                    startMonth={new Date('0001-01-01T00:00:00')}
+                    endMonth={new Date(9999, 11, 31)}
+                    onSelect={(day) => {
+                      setSelectedDate(day)
+                      setCalendarOpen(false)
+                    }}
+                  />
+                </PopoverContent>
+              </Popover>
+              {duplicate ? (
+                <FieldError id="savings-date-error">
+                  この日付には記録があります。
+                  <Button
+                    variant="link"
+                    type="button"
+                    className="h-auto p-0 text-xs text-inherit underline"
                     onClick={() => onEdit(duplicate)}
                   >
                     登録済みの記録を編集
-                  </button>
+                  </Button>
                 </FieldError>
+              ) : (
+                <FieldError id="savings-date-error">{errors.date}</FieldError>
               )}
             </div>
             <div className="grid gap-2">
-              <label htmlFor="savings-amount">貯金残高（円）</label>
+              <Label htmlFor="savings-amount">貯金残高（円）</Label>
               <Input
                 className="h-11 text-right tabular-nums md:text-lg"
                 inputMode="numeric"
@@ -117,14 +183,14 @@ export function SavingsEditor({
               <FieldError>{errors.amount}</FieldError>
             </div>
             <div className="grid gap-2">
-              <label htmlFor="savings-memo">
+              <Label htmlFor="savings-memo">
                 メモ{' '}
                 <span className="text-xs font-normal text-muted-foreground">
                   任意
                 </span>
-              </label>
-              <textarea
-                className="rounded-lg border border-input bg-transparent p-3 text-base font-normal aria-invalid:border-destructive md:text-sm"
+              </Label>
+              <Textarea
+                className="min-h-20 font-normal"
                 id="savings-memo"
                 rows={3}
                 placeholder="ボーナスの一部を貯金"
