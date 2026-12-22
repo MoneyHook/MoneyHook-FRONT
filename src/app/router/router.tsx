@@ -9,6 +9,7 @@ import {
 } from '@/pages/households/household-pages'
 import { LoginPage } from '@/pages/login'
 import { AppNotFoundPage, PublicNotFoundPage } from '@/pages/not-found'
+import { SavingsPage } from '@/pages/savings'
 import {
   AccountSettingsPage,
   BudgetSettingsPage,
@@ -69,6 +70,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <Navigate replace to="home" /> },
           { path: 'home', element: <HomePage /> },
+          { path: 'savings', element: <SavingsPage /> },
           { path: 'transactions', element: <TransactionsPage /> },
           { path: 'transactions/new', element: <NewTransactionPage /> },
           { path: 'transactions/import', element: <CsvImportPage /> },

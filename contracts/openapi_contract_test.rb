@@ -13,6 +13,8 @@ class OpenApiContractTest < Minitest::Test
     "/api/v1/analytics/categories" => %w[get],
     "/api/v1/analytics/fixed" => %w[get],
     "/api/v1/analytics/payments" => %w[get],
+    "/api/v1/savings" => %w[get post],
+    "/api/v1/savings/{id}" => %w[put delete],
     "/api/v1/budget" => %w[get put],
     "/api/v1/settings" => %w[get patch],
     "/api/v1/households" => %w[get post],
@@ -90,7 +92,7 @@ class OpenApiContractTest < Minitest::Test
     end
 
     assert_equal V1_OPERATIONS, actual
-    assert_equal 49, actual.values.sum(&:length)
+    assert_equal 53, actual.values.sum(&:length)
   end
 
   def test_v1_operations_require_bearer_auth_and_declare_common_errors
@@ -158,9 +160,13 @@ class OpenApiContractTest < Minitest::Test
   end
 
   def test_out_of_scope_features_are_not_added_to_v1_contract
+    schemas = @spec.fetch("components").fetch("schemas").select { |name, _| name.start_with?("V1") }
+    savings = schemas.fetch("V1SavingsInput")
+    assert_equal 500, savings.dig("properties", "memo", "maxLength")
+    schemas["V1SavingsInput"] = savings.merge("properties" => savings.fetch("properties").except("memo"))
     v1_document = {
       "paths" => @spec.fetch("paths").select { |path, _| path.start_with?("/api/v1/") },
-      "schemas" => @spec.fetch("components").fetch("schemas").select { |name, _| name.start_with?("V1") }
+      "schemas" => schemas
     }.to_s.downcase
 
     %w[notification memo pagination page_size frequent_category].each do |feature|
