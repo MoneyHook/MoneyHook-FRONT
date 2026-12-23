@@ -43,7 +43,11 @@ export function AnalysisDashboard() {
           view={view}
         />
       </div>
-      <div key={view} className="pt-4 sm:pt-5" data-slot="analysis-content">
+      <div
+        key={view}
+        className="pt-4 motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in sm:pt-5"
+        data-slot="analysis-content"
+      >
         {view === 'overview' ? (
           <OverviewContent getViewLink={getViewLink} range={selection.range} />
         ) : null}

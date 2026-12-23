@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
+import { AnimatedList } from '@/shared/components/animated-list'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
@@ -99,7 +100,10 @@ export function TransactionsPanel({
         </span>
       </div>
       {visibleItems.length > 0 ? (
-        <ul className="divide-y border-t px-3 transition-[max-height] duration-200 sm:px-4">
+        <AnimatedList
+          changeKey={expanded}
+          className="divide-y border-t px-3 sm:px-4"
+        >
           {visibleItems.map((transaction) => (
             <TransactionRow
               item={transaction}
@@ -107,7 +111,7 @@ export function TransactionsPanel({
               onOpen={onOpen}
             />
           ))}
-        </ul>
+        </AnimatedList>
       ) : (
         <div className="border-t px-6 py-10 text-center text-sm text-muted-foreground">
           選択したカテゴリの固定費取引はありません
