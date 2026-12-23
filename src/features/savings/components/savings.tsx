@@ -4,7 +4,9 @@ import { Link } from 'react-router-dom'
 import { toast } from 'sonner'
 
 import type { V1SavingsRecord } from '@/shared/api/generated/model'
+import { AnimatedList } from '@/shared/components/animated-list'
 import { ErrorState, LoadingState } from '@/shared/components/app-state'
+import { Crossfade } from '@/shared/components/crossfade'
 import { Button } from '@/shared/components/ui/button'
 import { Card } from '@/shared/components/ui/card'
 import {
@@ -92,101 +94,103 @@ export function Savings({ uid }: { uid: string }) {
           onRetry={() => void query.refetch()}
         />
       ) : (
-        <>
-          <Card className="items-center gap-4 p-6 text-center sm:p-8">
-            {latest ? (
-              <div className="space-y-2">
-                <h2 className="font-medium text-muted-foreground">
-                  現在の貯金残高
-                </h2>
-                <p className="text-3xl font-bold tracking-tight break-all tabular-nums sm:text-4xl">
-                  {yen(latest.amount)}
-                </p>
-                <div className="flex justify-center">
-                  <Change
-                    amount={latest.amount}
-                    previous={records[1]?.amount}
-                  />
+        <Crossfade value={latest ? 'records' : 'empty'}>
+          <div className="space-y-4 sm:space-y-5">
+            <Card className="items-center gap-4 p-6 text-center sm:p-8">
+              {latest ? (
+                <div className="space-y-2">
+                  <h2 className="font-medium text-muted-foreground">
+                    現在の貯金残高
+                  </h2>
+                  <p className="text-3xl font-bold tracking-tight break-all tabular-nums sm:text-4xl">
+                    {yen(latest.amount)}
+                  </p>
+                  <div className="flex justify-center">
+                    <Change
+                      amount={latest.amount}
+                      previous={records[1]?.amount}
+                    />
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    最終記録 {latest.recorded_on.replaceAll('-', '/')}
+                  </p>
                 </div>
-                <p className="text-xs text-muted-foreground">
-                  最終記録 {latest.recorded_on.replaceAll('-', '/')}
-                </p>
-              </div>
-            ) : (
+              ) : (
+                <>
+                  <PiggyBank className="size-10 text-primary" aria-hidden />
+                  <h2 className="text-base font-semibold">
+                    最初の貯金残高を記録しましょう
+                  </h2>
+                </>
+              )}
+              <Button
+                className="h-11 px-6"
+                size="lg"
+                disabled={mutation.isPending}
+                onClick={() => open(null)}
+              >
+                <Plus />
+                残高を記録する
+              </Button>
+            </Card>
+            {latest && (
               <>
-                <PiggyBank className="size-10 text-primary" aria-hidden />
-                <h2 className="text-base font-semibold">
-                  最初の貯金残高を記録しましょう
-                </h2>
+                <SavingsChart records={records} />
+                <Card className="gap-1 px-4 pt-5 pb-1 sm:px-6">
+                  <h2 className="font-semibold">記録履歴</h2>
+                  <AnimatedList changeKey={records.length} className="divide-y">
+                    {records.map((record, i) => (
+                      <li key={record.id} className="py-4">
+                        <div className="flex items-start gap-1">
+                          <time className="mt-1.5 shrink-0 text-xs sm:text-sm">
+                            {record.recorded_on.replaceAll('-', '/')}
+                          </time>
+                          <div className="ml-auto flex min-w-0 flex-col items-end gap-1 pt-1 text-right break-all">
+                            <p className="text-base font-semibold tabular-nums">
+                              {yen(record.amount)}
+                            </p>
+                            <Change
+                              amount={record.amount}
+                              previous={records[i + 1]?.amount}
+                            />
+                          </div>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                disabled={mutation.isPending}
+                                aria-label={record.recorded_on + ' の操作'}
+                              >
+                                <Ellipsis />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              <DropdownMenuItem onSelect={() => open(record)}>
+                                編集
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                variant="destructive"
+                                onSelect={() => void remove(record)}
+                              >
+                                削除
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </div>
+                        {record.memo && (
+                          <p className="mt-2 wrap-anywhere whitespace-pre-wrap text-muted-foreground">
+                            {record.memo}
+                          </p>
+                        )}
+                      </li>
+                    ))}
+                  </AnimatedList>
+                </Card>
               </>
             )}
-            <Button
-              className="h-11 px-6"
-              size="lg"
-              disabled={mutation.isPending}
-              onClick={() => open(null)}
-            >
-              <Plus />
-              残高を記録する
-            </Button>
-          </Card>
-          {latest && (
-            <>
-              <SavingsChart records={records} />
-              <Card className="gap-1 px-4 pt-5 pb-1 sm:px-6">
-                <h2 className="font-semibold">記録履歴</h2>
-                <ul className="divide-y">
-                  {records.map((record, i) => (
-                    <li key={record.id} className="py-4">
-                      <div className="flex items-start gap-1">
-                        <time className="mt-1.5 shrink-0 text-xs sm:text-sm">
-                          {record.recorded_on.replaceAll('-', '/')}
-                        </time>
-                        <div className="ml-auto flex min-w-0 flex-col items-end gap-1 pt-1 text-right break-all">
-                          <p className="text-base font-semibold tabular-nums">
-                            {yen(record.amount)}
-                          </p>
-                          <Change
-                            amount={record.amount}
-                            previous={records[i + 1]?.amount}
-                          />
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              disabled={mutation.isPending}
-                              aria-label={record.recorded_on + ' の操作'}
-                            >
-                              <Ellipsis />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem onSelect={() => open(record)}>
-                              編集
-                            </DropdownMenuItem>
-                            <DropdownMenuItem
-                              variant="destructive"
-                              onSelect={() => void remove(record)}
-                            >
-                              削除
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                      {record.memo && (
-                        <p className="mt-2 wrap-anywhere whitespace-pre-wrap text-muted-foreground">
-                          {record.memo}
-                        </p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              </Card>
-            </>
-          )}
-        </>
+          </div>
+        </Crossfade>
       )}
       {editor !== undefined && (
         <SavingsEditor
