@@ -14,7 +14,7 @@ export function FieldError({
     <p
       {...props}
       className={cn(
-        'flex items-start gap-1.5 text-xs leading-5 font-normal text-error-text',
+        'flex items-start gap-1.5 text-xs leading-5 font-normal text-error-text motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in',
         className,
       )}
       data-slot="field-error"
