@@ -31,14 +31,17 @@ export function TransactionFormSection({
 }
 
 export function TransactionFormRow({
+  recommendation,
   children,
   className,
 }: {
   children: ReactNode
   className?: string
+  recommendation?: 'name' | 'fixed'
 }) {
   return (
     <div
+      data-recommended={recommendation}
       className={cn(
         'flex min-h-12 items-center gap-3 px-4 sm:min-h-16 sm:px-5',
         className,
@@ -181,7 +184,10 @@ export function TransactionBasicFields({
         error={errors.transactionName}
         errorId="new-transaction-transactionName-error"
       >
-        <TransactionFormRow className="min-h-14 sm:min-h-16">
+        <TransactionFormRow
+          recommendation="name"
+          className="min-h-14 sm:min-h-16"
+        >
           <label
             className="text-sm font-medium sm:text-base"
             htmlFor="new-transaction-name"

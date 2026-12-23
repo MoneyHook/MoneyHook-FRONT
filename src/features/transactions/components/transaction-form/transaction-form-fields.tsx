@@ -105,6 +105,7 @@ export function TransactionFormFields({
             errorId="new-transaction-category-error"
           >
             <Button
+              data-recommended="category"
               variant="ghost"
               aria-describedby={
                 categoryError ? 'new-transaction-category-error' : undefined
@@ -150,7 +151,7 @@ export function TransactionFormFields({
             </Button>
           </TransactionField>
           <div className="border-t" />
-          <FormRow>
+          <FormRow recommendation="fixed">
             <span className="flex items-center gap-2 text-sm font-medium sm:text-base">
               固定費フラグ
               <Info
@@ -170,6 +171,7 @@ export function TransactionFormFields({
         {payments.length ? (
           <FormSection>
             <Button
+              data-recommended="payment"
               variant="ghost"
               className="flex h-auto min-h-20 w-full items-center justify-start gap-3 rounded-none border-0 px-4 py-0 text-left font-normal whitespace-normal transition-colors outline-none hover:bg-muted/60 focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-0 sm:min-h-28 sm:px-5 dark:hover:bg-muted/60"
               onClick={() => setSelectionSheet('payment')}
