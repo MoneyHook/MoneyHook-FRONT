@@ -123,12 +123,19 @@ export function TransactionFormHeader({ controller, extension }: Props) {
       <RadioGroup
         aria-label="取引区分"
         className={cn(
-          'grid grid-cols-2 rounded-2xl bg-muted-foreground/10 transition-[margin,padding] duration-200 ease-out motion-reduce:transition-none',
+          'relative grid grid-cols-2 gap-0 rounded-2xl bg-muted-foreground/10 transition-[margin,padding] duration-200 ease-out motion-reduce:transition-none',
           compact ? 'mt-1 p-0.5' : 'mt-3 p-0.5 sm:mt-8 sm:p-1.5',
         )}
         onValueChange={(value) => handleSignChange(Number(value) as -1 | 1)}
         value={String(form.sign)}
       >
+        <span
+          aria-hidden="true"
+          className={cn(
+            'pointer-events-none absolute inset-0 col-start-1 col-end-2 row-start-1 row-end-2 rounded-xl bg-card shadow-sm motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out',
+            form.sign === 1 && 'translate-x-full',
+          )}
+        />
         {[
           { sign: -1 as const, label: '支出' },
           { sign: 1 as const, label: '収入' },
@@ -149,8 +156,8 @@ export function TransactionFormHeader({ controller, extension }: Props) {
                     : 'min-h-10 text-sm sm:min-h-12 sm:text-base',
                   isSelected
                     ? item.sign === -1
-                      ? 'bg-card text-expense shadow-sm'
-                      : 'bg-card text-income shadow-sm'
+                      ? 'text-expense'
+                      : 'text-income'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
                 htmlFor={`transaction-sign-${item.sign}`}

@@ -1,6 +1,7 @@
 import { ChevronDown, ChevronRight, Funnel } from 'lucide-react'
 import { useState } from 'react'
 
+import { AnimatedList } from '@/shared/components/animated-list'
 import { Button } from '@/shared/components/ui/button'
 import {
   Popover,
@@ -178,16 +179,20 @@ export function CategoryTransactionsPanel({
         </Popover>
       </div>
       {visibleTransactions.length > 0 ? (
-        <div className="divide-y border-t px-3 sm:px-4">
+        <AnimatedList
+          changeKey={expanded}
+          className="divide-y border-t px-3 sm:px-4"
+        >
           {visibleTransactions.map((transaction) => (
-            <TransactionRow
-              categoryName={category.name}
-              item={transaction}
-              key={transaction.id}
-              onOpen={onOpen}
-            />
+            <li key={transaction.id}>
+              <TransactionRow
+                categoryName={category.name}
+                item={transaction}
+                onOpen={onOpen}
+              />
+            </li>
           ))}
-        </div>
+        </AnimatedList>
       ) : (
         <div className="border-t px-6 py-10 text-center text-sm text-muted-foreground">
           <p>

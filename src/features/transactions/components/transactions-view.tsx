@@ -1,13 +1,16 @@
 import { Plus, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigationType } from 'react-router-dom'
 
 import { ErrorState } from '@/shared/components/app-state'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent } from '@/shared/components/ui/sheet'
 import { Tabs, TabsContent } from '@/shared/components/ui/tabs'
 
+import { useFilterMotion } from '../hooks/use-filter-motion'
 import { useTransactionsController } from '../hooks/use-transactions-controller'
 import { EMPTY_TRANSACTION_FILTERS } from '../model/transaction-filters'
+import { highlightTransactionChange } from './highlight-transaction-change'
 import { TransactionsCalendarPanel } from './transactions/transactions-calendar-panel'
 import {
   ActiveFilterChips,
@@ -37,6 +40,40 @@ export function TransactionsView() {
     window.addEventListener('scroll', updateHeader, { passive: true })
     return () => window.removeEventListener('scroll', updateHeader)
   }, [view])
+
+  const location = useLocation()
+  const navigation = useNavigationType()
+  const { content, captureFilters } = useFilterMotion(location.key)
+  const applyFilters = () => {
+    captureFilters()
+    controller.applyFilters()
+  }
+  const highlighted = useRef<string | null>(null)
+  useEffect(() => {
+    const id = location.state?.savedTransactionId
+    if (
+      navigation !== 'REPLACE' ||
+      typeof id !== 'string' ||
+      controller.isFetching ||
+      controller.isError ||
+      highlighted.current === location.key
+    )
+      return
+    const row = content.current?.querySelector<HTMLElement>(
+      `[data-transaction-id="${CSS.escape(id)}"]`,
+    )
+    if (!row) return
+    highlighted.current = location.key
+    row.scrollIntoView({ block: 'center', behavior: 'instant' })
+    highlightTransactionChange(row)
+  }, [
+    content,
+    controller.isFetching,
+    controller.isError,
+    controller.filteredData,
+    location,
+    navigation,
+  ])
 
   return (
     <>
@@ -85,13 +122,16 @@ export function TransactionsView() {
               <TransactionsViewTabs compact={isHeaderCompact} />
             </div>
           </div>
-          <div key={view} data-slot="transactions-content">
+          <div ref={content} key={view} data-slot="transactions-content">
             {controller.data && controller.activeFilterCount ? (
               <div className="pt-4 sm:pt-5">
                 <ActiveFilterChips
                   filters={controller.filters}
                   items={controller.data.items}
-                  onRemove={controller.removeFilter}
+                  onRemove={(key) => {
+                    captureFilters()
+                    controller.removeFilter(key)
+                  }}
                   references={controller.references}
                   resultCount={controller.filteredData?.items.length ?? 0}
                 />
@@ -120,7 +160,10 @@ export function TransactionsView() {
                   data={controller.filteredData}
                   hasFilters={Boolean(controller.activeFilterCount)}
                   month={controller.month}
-                  onClearFilters={controller.clearAppliedFilters}
+                  onClearFilters={() => {
+                    captureFilters()
+                    controller.clearAppliedFilters()
+                  }}
                   onMonthChange={controller.changeMonth}
                   onOpen={controller.openTransaction}
                 />
@@ -129,6 +172,11 @@ export function TransactionsView() {
             <TabsContent value="calendar">
               {controller.data && controller.filteredData ? (
                 <TransactionsCalendarPanel
+                  direction={
+                    navigation === 'POP'
+                      ? undefined
+                      : location.state?.monthDirection
+                  }
                   data={controller.filteredData}
                   month={controller.month}
                   onDateChange={controller.changeDate}
@@ -165,7 +213,7 @@ export function TransactionsView() {
           </div>
           <TransactionsFilterPanel
             draft={controller.draftFilters}
-            onApply={controller.applyFilters}
+            onApply={applyFilters}
             onChange={controller.setDraftFilters}
             onClear={() =>
               controller.setDraftFilters(EMPTY_TRANSACTION_FILTERS)
@@ -197,7 +245,7 @@ export function TransactionsView() {
           </div>
           <TransactionsFilterPanel
             draft={controller.draftFilters}
-            onApply={controller.applyFilters}
+            onApply={applyFilters}
             onChange={controller.setDraftFilters}
             onClear={() =>
               controller.setDraftFilters(EMPTY_TRANSACTION_FILTERS)

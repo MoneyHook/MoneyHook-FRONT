@@ -1,6 +1,13 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
+import { AnimatedList } from '@/shared/components/animated-list'
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '@/shared/components/ui/accordion'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
@@ -84,7 +91,10 @@ function PaymentTransactions({
         </span>
       </div>
       {visibleTransactions.length > 0 ? (
-        <ul className="divide-y rounded-xl border bg-card px-2 sm:px-3">
+        <AnimatedList
+          changeKey={expanded}
+          className="divide-y rounded-xl border bg-card px-2 sm:px-3"
+        >
           {visibleTransactions.map((transaction) => (
             <PaymentTransactionRow
               item={transaction}
@@ -92,7 +102,7 @@ function PaymentTransactions({
               onOpen={onOpen}
             />
           ))}
-        </ul>
+        </AnimatedList>
       ) : (
         <div className="rounded-xl border bg-card px-4 py-8 text-center text-sm text-muted-foreground">
           この支払い方法の取引はありません
@@ -144,16 +154,19 @@ export function PaymentDetailsPanel({
           {data.payments.length}件
         </span>
       </div>
-      <ul className="divide-y border-t">
+      <Accordion
+        type="single"
+        collapsible
+        value={selectedPayment?.id ?? ''}
+        onValueChange={(id) => onPaymentChange(id || null)}
+        className="border-t"
+      >
         {data.payments.map((payment, index) => {
           const isSelected = selectedPayment?.id === payment.id
           return (
-            <li key={payment.id}>
-              <Button
-                variant="ghost"
-                aria-expanded={isSelected}
-                className="grid h-auto min-h-20 w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-none border-0 px-4 py-3 text-left font-normal whitespace-normal transition-colors outline-none hover:bg-muted/45 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:translate-y-0 aria-expanded:bg-transparent sm:min-h-24 sm:px-6 dark:hover:bg-muted/45"
-                onClick={() => onPaymentChange(isSelected ? null : payment.id)}
+            <AccordionItem key={payment.id} value={payment.id}>
+              <AccordionTrigger
+                className="grid h-auto min-h-20 w-full grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-3 rounded-none border-0 px-4 py-3 text-left font-normal whitespace-normal transition-colors outline-none hover:bg-muted/45 hover:no-underline focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:translate-y-0 aria-expanded:bg-transparent **:data-[slot=accordion-trigger-icon]:hidden sm:min-h-24 sm:px-6 dark:hover:bg-muted/45"
                 type="button"
               >
                 <PaymentIcon index={index} payment={payment} size="large" />
@@ -188,14 +201,14 @@ export function PaymentDetailsPanel({
                     isSelected && 'rotate-90',
                   )}
                 />
-              </Button>
-              {isSelected ? (
+              </AccordionTrigger>
+              <AccordionContent className="h-auto pb-0">
                 <PaymentTransactions onOpen={onOpen} payment={payment} />
-              ) : null}
-            </li>
+              </AccordionContent>
+            </AccordionItem>
           )
         })}
-      </ul>
+      </Accordion>
     </AnalysisPanel>
   )
 }

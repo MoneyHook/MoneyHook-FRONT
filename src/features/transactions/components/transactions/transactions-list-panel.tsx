@@ -26,6 +26,7 @@ function MonthlySummary({
 }) {
   return (
     <Card
+      data-month-summary=""
       aria-label={`${month.monthLabel}の収支`}
       className="block px-4 py-4 sm:px-6 sm:py-5"
     >
@@ -80,7 +81,10 @@ function TransactionDay({
 }) {
   return (
     <section aria-labelledby={`transactions-${group.date}`}>
-      <div className="mb-2 flex items-center justify-between gap-4 px-1">
+      <div
+        data-day-heading=""
+        className="mb-2 flex items-center justify-between gap-4 px-1"
+      >
         <h2
           className="text-sm font-semibold sm:text-base"
           id={`transactions-${group.date}`}

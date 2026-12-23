@@ -147,10 +147,17 @@ export function AnalysisHeader({
       <nav
         aria-label="分析表示"
         className={cn(
-          'shrink-0 border-b transition-[margin-top] duration-200 ease-out motion-reduce:transition-none',
+          'relative shrink-0 border-b transition-[margin-top] duration-200 ease-out motion-reduce:transition-none',
           compact ? 'mt-1' : 'mt-3 sm:mt-5',
         )}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-px left-0 h-0.5 w-1/4 rounded-full bg-primary motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out"
+          style={{
+            transform: `translateX(${analysisViews.findIndex((item) => item.value === view) * 100}%)`,
+          }}
+        />
         <ul className="grid grid-cols-4">
           {analysisViews.map((item) => {
             const isActive = item.value === view
@@ -162,7 +169,7 @@ export function AnalysisHeader({
                     'relative flex items-center justify-center px-1 text-center text-xs font-medium transition-[min-height,color,font-size] duration-200 ease-out motion-reduce:transition-none',
                     compact ? 'min-h-9 sm:text-sm' : 'min-h-12 sm:text-base',
                     isActive
-                      ? 'text-primary after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary'
+                      ? 'text-primary'
                       : 'text-muted-foreground hover:bg-accent/60 hover:text-foreground',
                   )}
                   to={getViewLink(item.value)}
