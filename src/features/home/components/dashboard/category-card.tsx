@@ -41,7 +41,7 @@ function CategoryRow({ category }: { category: CategorySummary }) {
       </span>
       <span className="mt-0.5 h-1 overflow-hidden rounded-full bg-muted sm:mt-1 sm:h-1.5">
         <span
-          className="block h-full rounded-full bg-primary"
+          className="block h-full rounded-full bg-primary motion-safe:transition-[width] motion-safe:duration-300 motion-safe:ease-out motion-safe:starting:w-0!"
           style={{ width: `${category.barRatio}%` }}
         />
       </span>

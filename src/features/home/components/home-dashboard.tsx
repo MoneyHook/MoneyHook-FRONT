@@ -2,6 +2,7 @@ import { ChevronRight, PiggyBank } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
 import { ErrorState } from '@/shared/components/app-state'
+import { Crossfade } from '@/shared/components/crossfade'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
@@ -35,7 +36,10 @@ export function HomeDashboard({
         onChange={handleMonthChange}
       />
 
-      <div className="mt-2 sm:mt-6">
+      <Crossfade
+        className="mt-2 sm:mt-6"
+        value={dashboard.data ? month.month : 'pending'}
+      >
         {dashboard.isPending ? <HomeDashboardSkeleton /> : null}
         {dashboard.isError ? (
           <ErrorState
@@ -67,7 +71,7 @@ export function HomeDashboard({
             <FixedSummaryCard data={dashboard.data} month={month.month} />
           </div>
         ) : null}
-      </div>
+      </Crossfade>
       <Button
         asChild
         variant="ghost"
