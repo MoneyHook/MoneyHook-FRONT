@@ -60,7 +60,10 @@ export function useTransactionFormActions({
       if (isEdit && transactionId) {
         await mutations.update(transactionId, form, expectedVersion)
         toast.success('取引を更新しました。')
-        navigate(returnTo, { replace: true })
+        navigate(returnTo, {
+          replace: true,
+          state: { savedTransactionId: transactionId },
+        })
         return
       }
 
@@ -68,10 +71,13 @@ export function useTransactionFormActions({
         await extension.onCreate(form)
         return
       }
-      await mutations.create(form)
+      const savedTransactionId = await mutations.create(form)
       const month = getTransactionMonth(form.transactionDate)
       toast.success('取引を保存しました。')
-      navigate(`/app/transactions?month=${month}&view=list`, { replace: true })
+      navigate(`/app/transactions?month=${month}&view=list`, {
+        replace: true,
+        state: { savedTransactionId },
+      })
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : '取引を保存できませんでした。',

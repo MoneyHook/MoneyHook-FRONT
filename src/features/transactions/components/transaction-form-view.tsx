@@ -24,6 +24,7 @@ import { cn } from '@/shared/lib/utils'
 
 import { useTransactionFormController } from '../hooks/use-transaction-form-controller'
 import type { TransactionFormExtension } from '../model/form-extension'
+import { highlightTransactionChange } from './highlight-transaction-change'
 import { TransactionFormFields } from './transaction-form/transaction-form-fields'
 import { TransactionFormHeader } from './transaction-form/transaction-form-header'
 import { TransactionFormSkeleton } from './transaction-form/transaction-form-skeleton'
@@ -50,6 +51,35 @@ export function TransactionFormView({
     deleteDialogOpen,
     handleDelete,
   } = controller
+
+  const beforeSelection = useRef<typeof form | null>(null)
+  const selectFrequentTransaction: typeof controller.selectFrequentTransaction =
+    (candidate) => {
+      beforeSelection.current = form
+      controller.selectFrequentTransaction(candidate)
+    }
+  useEffect(() => {
+    const before = beforeSelection.current
+    if (!before) return
+    beforeSelection.current = null
+    const changed = {
+      name: before.transactionName !== form.transactionName,
+      category:
+        before.categoryId !== form.categoryId ||
+        before.subcategoryId !== form.subcategoryId ||
+        before.subcategoryName !== form.subcategoryName,
+      fixed: before.fixed !== form.fixed,
+      payment: before.paymentId !== form.paymentId,
+    }
+    for (const [field, updated] of Object.entries(changed)) {
+      if (updated)
+        highlightTransactionChange(
+          document.querySelector(
+            `#transaction-form [data-recommended="${field}"]`,
+          ),
+        )
+    }
+  }, [form])
 
   useEffect(() => {
     if (extension.saveMode?.value === 'proxy' && !isLoading) {
@@ -142,7 +172,7 @@ export function TransactionFormView({
         handleNameCompositionStart={controller.handleNameCompositionStart}
         handleNameCompositionEnd={controller.handleNameCompositionEnd}
         frequentTransactions={controller.frequentTransactions}
-        selectFrequentTransaction={controller.selectFrequentTransaction}
+        selectFrequentTransaction={selectFrequentTransaction}
       >
         {extension.saveMode?.renderDetails && (
           <div ref={saveDetailsRef}>{extension.saveMode.renderDetails()}</div>
@@ -233,7 +263,7 @@ export function TransactionFormView({
         selectionSheet={controller.selectionSheet}
         setSelectionSheet={controller.setSelectionSheet}
         frequentTransactions={controller.frequentTransactions}
-        selectFrequentTransaction={controller.selectFrequentTransaction}
+        selectFrequentTransaction={selectFrequentTransaction}
         setCategorySelectionStep={controller.setCategorySelectionStep}
         categorySelectionStep={controller.categorySelectionStep}
         categories={controller.categories}

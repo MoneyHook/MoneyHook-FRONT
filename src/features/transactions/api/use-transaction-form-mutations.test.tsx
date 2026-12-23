@@ -43,7 +43,10 @@ beforeEach(() => {
   localStorage.clear()
   server.use(
     http.post('http://api.test/api/v1/transactions', () =>
-      HttpResponse.json({ transaction: {} }, { status: 201 }),
+      HttpResponse.json(
+        { transaction: { transaction_id: '9007199254740993' } },
+        { status: 201 },
+      ),
     ),
     http.patch('http://api.test/api/v1/transactions/42', () =>
       HttpResponse.json({
@@ -97,13 +100,14 @@ describe('transaction mutation cache refresh', () => {
     let unsubscribeNext = () => {}
     try {
       await act(async () => {
-        await result.current.create({
+        const id = await result.current.create({
           ...createNewTransactionValues(new Date(2026, 9, 1)),
           transactionName: 'ランチ',
           amount: '1200',
           categoryId: '10',
           subcategoryId: '11',
         })
+        expect(id).toBe('9007199254740993')
       })
       expect(familyQueryFn).not.toHaveBeenCalled()
       expect(suggestionsQueryFn).not.toHaveBeenCalled()

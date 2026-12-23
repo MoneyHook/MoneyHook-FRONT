@@ -1,6 +1,7 @@
 import { ChevronDown } from 'lucide-react'
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts'
 
+import { AnimatedList } from '@/shared/components/animated-list'
 import { Button } from '@/shared/components/ui/button'
 import { getCategoryPresentation } from '@/shared/lib/category-presentation'
 import { cn } from '@/shared/lib/utils'
@@ -162,7 +163,7 @@ export function CategorySummaryPanel({
       <h2 className="text-base font-semibold sm:text-lg">カテゴリ別支出</h2>
       <div className="mx-auto mt-4 grid max-w-4xl items-center gap-4 sm:mt-5 sm:grid-cols-[15rem_minmax(0,1fr)] sm:gap-8">
         <CategoryDonut items={items} total={data.totalExpenseAmount} />
-        <ul className="min-w-0 space-y-0.5">
+        <AnimatedList changeKey={listMode} className="min-w-0 space-y-0.5">
           {items.map((item, index) => (
             <SummaryRow
               index={index}
@@ -172,7 +173,7 @@ export function CategorySummaryPanel({
               selected={item.id === selectedCategory.id}
             />
           ))}
-        </ul>
+        </AnimatedList>
       </div>
       {data.categories.length > 5 ? (
         <Button

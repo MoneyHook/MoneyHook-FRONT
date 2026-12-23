@@ -34,6 +34,7 @@ export function TransactionRow({
   return (
     <Button
       variant="ghost"
+      data-transaction-id={item.id}
       aria-label={`${item.name}${item.openLabel ?? 'を編集'}`}
       className="grid h-auto w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-0 rounded-none border-0 px-3 py-3 text-left font-normal whitespace-normal transition-colors outline-none hover:bg-muted/45 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset active:translate-y-0 sm:gap-x-3 sm:px-4 dark:hover:bg-muted/45"
       onClick={() => onOpen(item.id)}

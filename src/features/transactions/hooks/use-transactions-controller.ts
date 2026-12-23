@@ -121,9 +121,10 @@ export function useTransactionsController() {
       next.delete('date')
       changed = true
     }
-    if (changed) setSearchParams(next, { replace: true })
+    if (changed) setSearchParams(next, { replace: true, state: location.state })
   }, [
     normalizedMonth,
+    location.state,
     rawDate,
     rawMonth,
     rawView,
@@ -145,7 +146,9 @@ export function useTransactionsController() {
     const next = new URLSearchParams(searchParams)
     next.set('month', nextMonth)
     next.delete('date')
-    setSearchParams(next)
+    setSearchParams(next, {
+      state: { monthDirection: nextMonth > month.month ? 'next' : 'previous' },
+    })
   }
   const changeDate = (date: string) => {
     const next = new URLSearchParams(searchParams)
@@ -178,6 +181,7 @@ export function useTransactionsController() {
     error: transactions.error,
     filteredData,
     filters,
+    isFetching: transactions.isFetching,
     isError: transactions.isError,
     isPending: transactions.isPending,
     mobileFilterOpen,

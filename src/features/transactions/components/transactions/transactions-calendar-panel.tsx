@@ -54,17 +54,20 @@ function MonthNavigation({
 }
 
 function CalendarGrid({
+  direction,
   data,
   month,
   selectedDate,
   onDateChange,
 }: {
+  direction?: 'next' | 'previous'
   data: TransactionsViewModel
   month: TransactionMonth
   selectedDate: string
   onDateChange: (date: string) => void
 }) {
   const days = useMemo(() => buildCalendarDays(month), [month])
+  const selectedIndex = days.findIndex((day) => day.date === selectedDate)
   const itemsByDate = useMemo(
     () => new Map(data.groups.map((group) => [group.date, group.items])),
     [data.groups],
@@ -79,7 +82,21 @@ function CalendarGrid({
           </span>
         ))}
       </div>
-      <div className="grid grid-cols-7">
+      <div
+        className="relative isolate grid grid-cols-7"
+        key={month.month}
+        data-calendar-direction={direction}
+      >
+        {selectedIndex >= 0 && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 -z-10 w-1/7 rounded-xl bg-primary motion-safe:transition-transform motion-safe:duration-150 motion-safe:ease-out"
+            style={{
+              height: `${700 / days.length}%`,
+              transform: `translate(${(selectedIndex % 7) * 100}%, ${Math.floor(selectedIndex / 7) * 100}%)`,
+            }}
+          />
+        )}
         {days.map((day) => {
           const isSelected = day.date === selectedDate
           const dayItems = itemsByDate.get(day.date) ?? []
@@ -104,7 +121,7 @@ function CalendarGrid({
                   ? 'text-foreground hover:bg-accent dark:hover:bg-accent'
                   : 'cursor-default text-muted-foreground/45',
                 isSelected &&
-                  'bg-primary font-semibold text-primary-foreground hover:bg-primary dark:hover:bg-primary',
+                  'font-semibold text-primary-foreground hover:bg-transparent hover:text-primary-foreground dark:hover:bg-transparent',
               )}
               disabled={!day.isCurrentMonth}
               key={day.date}
@@ -149,7 +166,10 @@ function SelectedDayDetails({
   const categories = getCategoryTotals(items)
 
   return (
-    <Card aria-labelledby="selected-transaction-date" className="p-4 sm:p-6">
+    <Card
+      aria-labelledby="selected-transaction-date"
+      className="p-4 motion-safe:animate-in motion-safe:duration-150 motion-safe:fade-in sm:p-6"
+    >
       <div className="flex items-start justify-between gap-4">
         <h2
           className="text-lg font-semibold tracking-[-0.03em] sm:text-2xl"
@@ -215,6 +235,7 @@ function SelectedDayDetails({
 }
 
 export function TransactionsCalendarPanel({
+  direction,
   data,
   month,
   onOpen,
@@ -222,6 +243,7 @@ export function TransactionsCalendarPanel({
   onMonthChange,
   onDateChange,
 }: {
+  direction?: 'next' | 'previous'
   data: TransactionsViewModel
   month: TransactionMonth
   onOpen: (id: string) => void
@@ -237,6 +259,7 @@ export function TransactionsCalendarPanel({
       >
         <MonthNavigation month={month} onMonthChange={onMonthChange} />
         <CalendarGrid
+          direction={direction}
           data={data}
           month={month}
           onDateChange={onDateChange}
@@ -244,6 +267,7 @@ export function TransactionsCalendarPanel({
         />
       </Card>
       <SelectedDayDetails
+        key={selectedDate}
         data={data}
         onOpen={onOpen}
         selectedDate={selectedDate}
