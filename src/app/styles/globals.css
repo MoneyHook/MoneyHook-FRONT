@@ -638,3 +638,20 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-calendar-direction] {
+    animation: calendar-month 180ms ease-out;
+  }
+
+  [data-calendar-direction='previous'] {
+    --month-offset: -1.5rem;
+  }
+}
+
+@keyframes calendar-month {
+  from {
+    opacity: 0;
+    transform: translateX(var(--month-offset, 1.5rem));
+  }
+}

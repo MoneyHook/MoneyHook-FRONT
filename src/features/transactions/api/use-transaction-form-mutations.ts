@@ -54,7 +54,7 @@ export function useTransactionFormMutations() {
   const deleteMutation = useDeleteV1Transaction()
 
   const create = async (form: NewTransactionFormValues) => {
-    await createMutation.mutateAsync({
+    const response = await createMutation.mutateAsync({
       data: {
         transaction: {
           transaction_date: form.transactionDate,
@@ -70,6 +70,7 @@ export function useTransactionFormMutations() {
         },
       },
     })
+    if (response.status === 201) return response.data.transaction.transaction_id
   }
   const update = async (
     transactionId: string,

@@ -238,6 +238,7 @@ export function ActiveFilterChips({
   return (
     <div
       aria-label="適用中の絞り込み"
+      data-filter-chips=""
       className="flex flex-wrap items-center gap-2"
     >
       {entries.map((entry) => (
@@ -245,6 +246,7 @@ export function ActiveFilterChips({
           variant="ghost"
           aria-label={`${entry.label}を解除`}
           className="inline-flex h-8 items-center gap-1 rounded-full border-0 bg-primary/10 px-3 py-0 text-sm font-medium text-primary transition-colors hover:bg-primary/15 hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none active:translate-y-0 dark:hover:bg-primary/15"
+          data-filter-chip=""
           key={entry.key}
           onClick={() => onRemove(entry.key)}
           type="button"

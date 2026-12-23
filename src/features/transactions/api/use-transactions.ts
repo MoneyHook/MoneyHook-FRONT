@@ -81,6 +81,7 @@ export function useTransactions(month: string) {
     data: query.data ?? cachedData ?? null,
     error: query.error,
     isError: query.isError,
+    isFetching: query.isFetching,
     isPending: query.isPending && !cachedData,
     refetch: query.refetch,
   }
