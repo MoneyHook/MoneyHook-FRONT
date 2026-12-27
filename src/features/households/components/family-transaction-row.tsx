@@ -1,8 +1,8 @@
 import { ChevronRight, UserRound, Users } from 'lucide-react'
 
 import type { HouseholdEntry } from '@/shared/api/generated/model'
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Button } from '@/shared/components/ui/button'
-import { getCategoryPresentation } from '@/shared/lib/category-presentation'
 import { cn } from '@/shared/lib/utils'
 
 import {
@@ -17,10 +17,6 @@ export function FamilyTransactionRow({
   entry: HouseholdEntry
   onOpen: (id: string) => void
 }) {
-  const presentation = getCategoryPresentation(entry.category_name, {
-    isIncome: entry.sign === 1,
-  })
-  const Icon = presentation.icon
   const PayerIcon = entry.payer.kind === 'common' ? Users : UserRound
   const payerName = getFamilyPayerName(entry.payer)
   const statusLabel = [
@@ -36,14 +32,11 @@ export function FamilyTransactionRow({
       onClick={() => onOpen(entry.entry_id)}
       type="button"
     >
-      <span
-        className={cn(
-          'flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11',
-          presentation.iconClassName,
-        )}
-      >
-        <Icon aria-hidden="true" className="size-5" />
-      </span>
+      <TransactionIcon
+        name={entry.transaction_name}
+        categoryName={entry.category_name}
+        isIncome={entry.sign === 1}
+      />
       <span className="min-w-0">
         <span className="block truncate text-xs font-semibold sm:text-base">
           {entry.transaction_name}

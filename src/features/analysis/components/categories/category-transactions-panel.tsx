@@ -2,6 +2,7 @@ import { ChevronDown, ChevronRight, Funnel } from 'lucide-react'
 import { useState } from 'react'
 
 import { AnimatedList } from '@/shared/components/animated-list'
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Button } from '@/shared/components/ui/button'
 import {
   Popover,
@@ -16,7 +17,6 @@ import type {
   SubcategoryAnalysisItem,
 } from '../../model/analysis-categories'
 import { formatCurrency } from '../../model/analysis-overview'
-import { CategoryIcon } from '../category-icon'
 import { CategoryAnalysisPanel } from './category-analysis-panel'
 
 function formatTransactionDate(value: string) {
@@ -52,7 +52,11 @@ function TransactionRow({
           {formatTransactionDate(item.date)}
         </span>
       </span>
-      <CategoryIcon name={categoryName} />
+      <TransactionIcon
+        name={item.name}
+        size="compact"
+        categoryName={categoryName}
+      />
       <span className="min-w-0">
         <span className="block truncate text-xs font-semibold sm:text-sm">
           {item.name}

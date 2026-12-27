@@ -1,11 +1,10 @@
 import { ChevronDown } from 'lucide-react'
 
 import type { FrequentTransactionResponseTransactionListItem } from '@/shared/api/generated/model/frequentTransactionResponseTransactionListItem'
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Card } from '@/shared/components/ui/card'
-import { getCategoryPresentation } from '@/shared/lib/category-presentation'
-import { cn } from '@/shared/lib/utils'
 
 const CANDIDATES_PREVIEW_COUNT = 6
 
@@ -15,22 +14,6 @@ type TransactionCandidatesProps = {
     transaction: FrequentTransactionResponseTransactionListItem,
   ) => void
   onOpenMore: () => void
-}
-
-function CategoryBadge({ name }: { name: string }) {
-  const presentation = getCategoryPresentation(name)
-  const Icon = presentation.icon
-
-  return (
-    <span
-      className={cn(
-        'flex size-5 shrink-0 items-center justify-center rounded-full',
-        presentation.iconClassName,
-      )}
-    >
-      <Icon aria-hidden="true" className="size-3.5" />
-    </span>
-  )
 }
 
 export function TransactionCandidateChip({
@@ -54,7 +37,11 @@ export function TransactionCandidateChip({
         className="h-9 gap-1.5 rounded-full px-3 text-sm font-medium group-hover:bg-muted [&>span]:shrink-0 [&>span+span]:max-w-52 [&>span+span]:min-w-0 [&>span+span]:truncate"
         variant="outline"
       >
-        <CategoryBadge name={transaction.category_name} />
+        <TransactionIcon
+          name={transaction.transaction_name}
+          categoryName={transaction.category_name}
+          size="chip"
+        />
         <span>{transaction.transaction_name}</span>
       </Badge>
     </Button>
