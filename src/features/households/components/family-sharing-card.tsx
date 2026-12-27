@@ -2,9 +2,9 @@ import { UserRound, Users } from 'lucide-react'
 import { useId } from 'react'
 
 import type { V1TransactionResource } from '@/shared/api/generated/model'
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Card } from '@/shared/components/ui/card'
 import { Checkbox } from '@/shared/components/ui/checkbox'
-import { getCategoryPresentation } from '@/shared/lib/category-presentation'
 import { cn } from '@/shared/lib/utils'
 
 type Props = {
@@ -23,10 +23,6 @@ export function FamilySharingCard({
   onSelect,
 }: Props) {
   const checkboxId = useId()
-  const presentation = getCategoryPresentation(transaction.category_name, {
-    isIncome: transaction.sign === 1,
-  })
-  const Icon = presentation.icon
   const SharingIcon = transaction.shared ? Users : UserRound
 
   return (
@@ -45,14 +41,11 @@ export function FamilySharingCard({
             onCheckedChange={(value) => onSelect(value === true)}
           />
           <span className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-3 text-left font-normal sm:gap-x-3 sm:px-4">
-            <span
-              className={cn(
-                'flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11',
-                presentation.iconClassName,
-              )}
-            >
-              <Icon aria-hidden="true" className="size-5" />
-            </span>
+            <TransactionIcon
+              name={transaction.transaction_name}
+              categoryName={transaction.category_name}
+              isIncome={transaction.sign === 1}
+            />
             <span className="min-w-0">
               <span className="block truncate text-xs font-semibold sm:text-base">
                 {transaction.transaction_name}

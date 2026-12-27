@@ -1,28 +1,10 @@
 import { ChevronRight } from 'lucide-react'
 
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Button } from '@/shared/components/ui/button'
-import { getCategoryPresentation } from '@/shared/lib/category-presentation'
 import { cn } from '@/shared/lib/utils'
 
 import { formatCurrency, type TransactionItem } from '../../model/transactions'
-
-function CategoryIcon({ item }: { item: TransactionItem }) {
-  const presentation = getCategoryPresentation(item.categoryName, {
-    isIncome: item.sign === 1,
-  })
-  const Icon = presentation.icon
-
-  return (
-    <span
-      className={cn(
-        'flex size-10 shrink-0 items-center justify-center rounded-full sm:size-11',
-        presentation.iconClassName,
-      )}
-    >
-      <Icon aria-hidden="true" className="size-5" />
-    </span>
-  )
-}
 
 export function TransactionRow({
   item,
@@ -40,7 +22,11 @@ export function TransactionRow({
       onClick={() => onOpen(item.id)}
       type="button"
     >
-      <CategoryIcon item={item} />
+      <TransactionIcon
+        name={item.name}
+        categoryName={item.categoryName}
+        isIncome={item.sign === 1}
+      />
       <span className="min-w-0">
         <span className="block truncate text-xs font-semibold sm:text-base">
           {item.name}

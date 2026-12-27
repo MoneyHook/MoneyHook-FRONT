@@ -2,13 +2,13 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
 import { AnimatedList } from '@/shared/components/animated-list'
+import { TransactionIcon } from '@/shared/components/transaction-icon'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { cn } from '@/shared/lib/utils'
 
 import type { FixedTransactionItem } from '../../model/analysis-fixed'
 import { formatCurrency } from '../../model/analysis-overview'
-import { CategoryIcon } from '../category-icon'
 import { AnalysisPanel } from './fixed-analysis-panel'
 
 function formatTransactionDate(value: string) {
@@ -44,7 +44,11 @@ function TransactionRow({
           ) : null}
         </span>
         <span className="row-start-2 self-start sm:row-auto sm:self-auto">
-          <CategoryIcon name={item.categoryName} />
+          <TransactionIcon
+            name={item.name}
+            size="compact"
+            categoryName={item.categoryName}
+          />
         </span>
         <span className="row-start-2 flex min-w-0 flex-col gap-1 sm:row-auto sm:flex-row sm:items-baseline sm:gap-2">
           <span className="text-sm font-semibold wrap-anywhere sm:truncate">
